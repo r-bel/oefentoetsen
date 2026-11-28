@@ -360,6 +360,8 @@
     tags: TAGS,
     makeQuiz, countAll, check, conclusions, regen, fromKey,
     kaarten, kaartUnits: UNITS.filter((u) => u.vocab).map((u) => u.id),
+    woord(key) { const [pre, idx, dir] = key.split(":"), u = UNITS.find((x) => x.id === pre && x.vocab); if (!u || !/^(nl-fr|fr-nl)$/.test(dir || "")) return null; const c = u.cases()[+idx]; return c ? { id: `${pre}:${idx}`, label: `${c.w.fr} = ${c.w.nl}` } : null; },
+    woordKeys: (id) => [`${id}:nl-fr`],
     _UNITS: UNITS, // voor tests
   });
 })();

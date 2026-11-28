@@ -248,6 +248,7 @@
     const store = Store.kaarten(sess.v.id);
     const e = Studie.rate(store[card.key], r, day, c, sess.caps[card.key]);
     Store.setKaart(sess.v.id, card.key, e, r === "ja", sec);
+    if (sess.v.woord) { let w = null; try { w = sess.v.woord(card.key); } catch (er) { w = null; } if (w) Store.recordWoorden(sess.v.id, [{ id: w.id, label: w.label, ok: r === "ja" }]); }
     Store.logDay(day, { n: 1, sec: Math.min(60, sec), ok: r === "ja" ? 1 : 0 });
     sess.stats[r]++; sess.inBlock++;
     sess.queue.shift();

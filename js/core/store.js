@@ -68,7 +68,7 @@
     },
   };
   function ensure(p) {
-    p.prefs = p.prefs || {}; p.items = p.items || {}; p.sessions = p.sessions || []; p.doorloop = p.doorloop || {};
+    p.prefs = p.prefs || {}; p.items = p.items || {}; p.sessions = p.sessions || []; p.doorloop = p.doorloop || {}; p.woorden = p.woorden || {};
     const s = (p.studie = p.studie || {});
     s.cfg = s.cfg || {}; s.toetsen = s.toetsen || []; s.kaarten = s.kaarten || {}; s.log = s.log || {}; s.recent = s.recent || {};
     return p;
@@ -169,6 +169,13 @@
       const A = a.items[vak] || {}, B = b.items[vak] || {}, out = {};
       [...new Set([...Object.keys(A), ...Object.keys(B)])].sort().forEach((k) => { const e = byLater(A[k], B[k], "last"); if (!cleared || (e.last || "") > cleared) out[k] = e; });
       p.items[vak] = out;
+    });
+    // woordgeschiedenis (foutendensiteit per woord): per woord de laatst bijgewerkte
+    p.woorden = {};
+    [...new Set([...Object.keys(a.woorden || {}), ...Object.keys(b.woorden || {})])].sort().forEach((vak) => {
+      const A = (a.woorden || {})[vak] || {}, B = (b.woorden || {})[vak] || {}, out = {};
+      [...new Set([...Object.keys(A), ...Object.keys(B)])].sort().forEach((k) => { const e = byLater(A[k], B[k], "last"); if (!cleared || (e.last || "") > cleared) out[k] = e; });
+      p.woorden[vak] = out;
     });
     // doorloop: per vak de meest recent bijgewerkte
     p.doorloop = {};
@@ -276,6 +283,21 @@
     doorloop: (vak) => { const d = P().doorloop[vak]; return d && !d.gone ? d : null; },
     setDoorloop(vak, dl) { const p = P(); p.doorloop[vak] = dl ? { ...dl, upd: new Date().toISOString() } : { gone: true, upd: new Date().toISOString() }; save(true); }, // gestopt = 'gone' (zodat een ander toestel hem niet terugzet)
 
+    // ---------- woordgeschiedenis (taalvakken): per woord de laatste resultaten ----------
+    // list = [{ id, label, ok }]; h = laatste 16 resultaten ("1" juist, "0" fout), oudste eerst
+    recordWoorden(vak, list) {
+      if (!list || !list.length) return;
+      const p = P(), W = (p.woorden[vak] = p.woorden[vak] || {}), now = new Date().toISOString();
+      list.forEach(({ id, label, ok }) => {
+        if (!id) return;
+        const e = (W[id] = W[id] || { h: "", n: 0, f: 0 });
+        e.h = (e.h + (ok ? "1" : "0")).slice(-16); e.n++; if (!ok) e.f++; e.last = now; if (label) e.label = String(label).slice(0, 120);
+      });
+      const ks = Object.keys(W);
+      if (ks.length > 4000) ks.sort((x, y) => (W[x].last < W[y].last ? -1 : 1)).slice(0, ks.length - 4000).forEach((k) => delete W[k]);
+      save(true);
+    },
+    woorden: (vak) => P().woorden[vak] || {},
     // alle bijgehouden vragen/woorden van een vak (voor de foutgerichte toets)
     items(vak) { return Object.entries(P().items[vak] || {}).map(([key, v]) => ({ key, ...v })); },
     // onderdelen waarin een bepaald fouttype voorkwam (uit de bewaarde fouten per toets)
@@ -331,7 +353,7 @@
       const id = uid(); load().profiles[id] = ensure(w.profiles.x); mem.active = id; save(); return id;
     },
     lastExport: () => (load().meta || {}).lastExport || null,
-    clearProgress() { backup(ls.get(KEY), "voor-wissen"); const p = P(); p.sessions = []; p.items = {}; p.studie.kaarten = {}; p.studie.log = {}; p.studie.recent = {}; p.clearedAt = new Date().toISOString(); save(); ls.del(ROLLING); },
+    clearProgress() { backup(ls.get(KEY), "voor-wissen"); const p = P(); p.sessions = []; p.items = {}; p.woorden = {}; p.studie.kaarten = {}; p.studie.log = {}; p.studie.recent = {}; p.clearedAt = new Date().toISOString(); save(); ls.del(ROLLING); },
 
     // ---------- studiemodule ----------
     studieCfg: () => S().cfg,

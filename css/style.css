@@ -574,3 +574,12 @@ table.vtab input.tcell.tbad { border-color: #ef4444; box-shadow: 0 0 0 1px #ef44
 table.vtab .tsol { color: #86efac; font-weight: 700; font-size: .85rem; }
 table.vtab tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card-solid, #1e293b); }
 @media (max-width: 480px) { table.vtab { font-size: .82rem; } table.vtab th, table.vtab td { padding: 3px 4px; } }
+
+/* slechtst gekende woorden */
+.wordbox { margin-top: 18px; padding-top: 6px; border-top: 1px dashed var(--line); }
+table.woordtab { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 8px 0; }
+table.woordtab th, table.woordtab td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+table.woordtab td.hist { letter-spacing: 1px; white-space: nowrap; }
+.hok { color: #22c55e; } .hko { color: #ef4444; }
+.densbar { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: rgba(148,163,184,.25); vertical-align: middle; overflow: hidden; }
+.densbar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); }

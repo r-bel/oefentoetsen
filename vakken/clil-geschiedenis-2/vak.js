@@ -293,6 +293,8 @@
     statusText: { accent: "Bijna: let op het accent." },
     tags: TAGS,
     makeQuiz, countAll, check, conclusions, regen, fromKey,
+    woord(key) { const m = /^(jo)?(vocab|motdef):(\d+)(:(fr-nl|nl-fr))?$/.exec(key); if (!m || (m[2] === "vocab") !== !!m[5]) return null; const L = m[1] ? JO_VOCAB : VOCAB, w = L[+m[3]]; return w ? { id: `${m[1] || ""}vocab:${m[3]}`, label: `${w.fr} = ${w.nl}` } : null; },
+    woordKeys: (id) => [`${id}:nl-fr`],
     kaarten, kaartUnits: KAART_UNITS,
     _UNITS: UNITS, _checkText: checkText,
   });

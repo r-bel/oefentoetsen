@@ -209,6 +209,7 @@
     $("#errorQuizBtn").classList.toggle("hidden", !plan.items.length && !plan.units.length);
     $("#errorQuizInfo").textContent = plan.items.length || plan.units.length ? `${plan.items.length} ${plan.items.length === 1 ? "vraag" : "vragen"} die eerder fout gingen` + (plan.units.length ? ` · ${plan.units.length} zwakke ${plan.units.length === 1 ? "onderdeel" : "onderdelen"}` : "") + (plan.recurring.length ? ` · terugkerend: ${plan.recurring.map((t) => vak.tags[t].short || vak.tags[t].title).join(", ")}` : "") : "";
     if (window.StudieUI) StudieUI.syncSetup(vak, s);
+    syncWoordBox(vak);
     $("#setupMsg").textContent = !k ? "Kies minstens één onderdeel"
       : `${k} ${k === 1 ? "onderdeel" : "onderdelen"} gekozen · ${n} vragen` + (vak.describe ? " · " + vak.describe(s) : "");
   }
@@ -284,6 +285,74 @@
     start(settings, r.questions, false, true);
   }
 
+
+  // ============================================================
+  // SLECHTST GEKENDE WOORDEN (taalvakken): foutendensiteit per woord
+  //   vak.woord(key) → { id, label } | null   (welke vraag/kaart hoort bij welk woord)
+  //   vak.woordKeys(id) → [sleutels]           (standaardvraag als er geen foute vraag gekend is)
+  //   densiteit = gewogen aandeel fouten in de laatste pogingen (recentste telt het zwaarst, ×0,75 per oudere poging),
+  //   met een kleine voorkennis zodat één enkele poging niet alles bepaalt.
+  // ============================================================
+  const WD_DECAY = 0.75, WD_DREMPEL = 0.3;
+  function woordDens(h) { let num = 0, den = 0, w = 1; for (let i = h.length - 1; i >= 0; i--) { if (h[i] === "0") num += w; den += w; w *= WD_DECAY; } return (num + 0.15) / (den + 1); }
+  function woordStats(v) {
+    if (!v.woord) return null;
+    const W = Store.woorden(v.id), out = {};
+    Object.entries(W).forEach(([id, e]) => (out[id] = { id, label: e.label || id, h: e.h || "", n: e.n || 0, f: e.f || 0, last: e.last || "", keys: {} }));
+    // vragen per woord (ook van vóór deze functie bestond: zo is de lijst meteen bruikbaar)
+    Store.items(v.id).forEach((it) => {
+      let w = null; try { w = v.woord(it.key); } catch (e) { w = null; }
+      if (!w) return;
+      const o = (out[w.id] = out[w.id] || { id: w.id, label: w.label || it.label, h: "", n: 0, f: 0, last: "", keys: {}, oud: true });
+      o.keys[it.key] = it.n - it.ok + (it.lastOk === false ? 2 : 0);
+      if (o.oud) { o.n += it.n; o.f += it.n - it.ok; if ((it.last || "") > o.last) { o.last = it.last; o.lastOk = it.lastOk; } }
+      if (!o.label) o.label = w.label;
+    });
+    return Object.values(out).map((o) => {
+      if (o.oud) { const f = Math.min(o.f, 8), ok = Math.min(o.n - o.f, 8); o.h = "0".repeat(f) + "1".repeat(ok); if (o.lastOk === false && f) o.h = "0".repeat(f - 1) + "1".repeat(ok) + "0"; }
+      o.d = woordDens(o.h);
+      return o;
+    }).filter((o) => o.h.length);
+  }
+  function zwakkeWoorden(v) {
+    const st = woordStats(v);
+    if (!st) return null;
+    return st.filter((o) => o.d >= WD_DREMPEL && o.h.includes("0")).sort((a, b) => b.d - a.d || b.f - a.f || (a.last < b.last ? 1 : -1));
+  }
+  function startWoordToets(v, s, N) {
+    const zw = zwakkeWoorden(v) || [];
+    const out = [], seen = new Set();
+    for (const o of zw) {
+      if (out.length >= N) break;
+      const keys = [...Object.entries(o.keys).sort((a, b) => b[1] - a[1]).map(([k]) => k), ...((v.woordKeys && v.woordKeys(o.id)) || [])];
+      for (const k of keys) {
+        if (seen.has(k)) continue;
+        let q = null; try { q = v.fromKey(k, s.level, { ...s, bereik: undefined }); } catch (e) { q = null; }
+        if (q) { seen.add(k); out.push(q); break; }
+      }
+    }
+    if (!out.length) { toast("Nog geen woorden met fouten. Maak eerst een paar toetsen of oefen met de kaarten."); return; }
+    vak = v; setTheme(v.theme);
+    const settings = { ...s, mode: "woorden", units: [...new Set(out.map((q) => q.unit))], count: out.length };
+    settings.desc = `🧠 De ${out.length} slechtst gekende woorden · niveau ${LEVEL_NAME[s.level] || s.level}`;
+    start(settings, out.sort(() => Math.random() - 0.5), false, true);
+  }
+  const densBar = (d) => `<span class="densbar"><i style="width:${Math.round(d * 100)}%"></i></span>`;
+  function woordTabel(zw, max) {
+    return `<table class="woordtab"><thead><tr><th>Woord</th><th>fout</th><th>laatste keren</th><th>densiteit</th></tr></thead><tbody>` +
+      zw.slice(0, max).map((o) => `<tr><td>${esc(o.label)}</td><td class="nowrap">${o.f}/${o.n}</td><td class="hist">${o.h.slice(-8).split("").map((c) => (c === "1" ? "<b class='hok'>✓</b>" : "<b class='hko'>✗</b>")).join("")}</td><td class="nowrap">${densBar(o.d)} ${Math.round(o.d * 100)}%</td></tr>`).join("") + `</tbody></table>`;
+  }
+  function syncWoordBox(v) {
+    const box = $("#wordBox"); if (!box) return;
+    const zw = zwakkeWoorden(v);
+    box.classList.toggle("hidden", !zw);
+    if (!zw) return;
+    const st = woordStats(v);
+    $("#wordInfo").innerHTML = zw.length ? `<b>${zw.length}</b> ${zw.length === 1 ? "woord" : "woorden"} met veel fouten (van ${st.length} woorden die al gevraagd werden). De toets neemt de woorden met de hoogste foutendensiteit: recente fouten tellen het zwaarst; wie een woord een paar keer na elkaar juist heeft, zakt uit de lijst.`
+      : st.length ? `Geen woorden met veel fouten (${st.length} woorden al gevraagd). Goed bezig!` : "Nog geen woorden gevraagd. Na elke toets en kaartenreeks houdt de app per woord bij hoe vaak het fout ging.";
+    $("#wordStart").disabled = !zw.length;
+    $("#wordTable").innerHTML = zw.length ? woordTabel(zw, 60) : "";
+  }
 
   // ============================================================
   // DOORLOOP: alle vragen van de keuze één per één, in de volgorde van de leerstof,
@@ -676,6 +745,7 @@
     const a = analyse(state.results);
     state.analysis = a;
     Store.record(vak.id, state.settings, state.results);
+    if (vak.woord) Store.recordWoorden(vak.id, state.results.map((r) => { let w = null; try { w = r.q.key && vak.woord(r.q.key); } catch (e) { w = null; } return w ? { id: w.id, label: w.label, ok: r.points > 0 } : null; }).filter(Boolean));
     if (state.settings.mode === "doorloop" || state.settings.mode === "doorloop-herh") dlRecord(vak, state.results, state.settings.mode === "doorloop-herh");
     renderDlCard(vak);
     if (window.StudieUI) StudieUI.afterQuiz(vak, state.settings, state.results);
@@ -784,6 +854,17 @@
     const le = Store.lastExport(), nTests = Store.sessions().length;
     const days = le ? Math.floor((Date.now() - new Date(le).getTime()) / 864e5) : null;
     $("#backupInfo").innerHTML = `Laatste reservekopie: <b>${le ? fmtDate(le) : "nog nooit"}</b>.` + ((days === null && nTests >= 3) || days > 30 ? ` <span class="warnline">Maak af en toe een reservekopie: op iPhone/iPad wist Safari de gegevens als de site 7 dagen niet gebruikt wordt, en bij het wissen van browsergegevens zijn ze ook weg.</span>` : "");
+    const zwp = zwakkeWoorden(v);
+    if (zwp && zwp.length) {
+      box.insertAdjacentHTML("afterbegin", `<div class="card"><h2>🧠 Slechtst gekende woorden</h2><p class="muted small">Foutendensiteit per woord: recente fouten tellen het zwaarst (alle soorten vragen en de kaarten samen).</p>${woordTabel(zwp, 30)}<button id="wordQuizProg" class="primary big">Toets met de ${Math.min(20, zwp.length)} slechtst gekende woorden</button></div>`);
+      $("#wordQuizProg").addEventListener("click", () => {
+        const base = Store.getPrefs(v.id) || {};
+        const s = { ...base, level: progLevel === "all" ? base.level || "normal" : progLevel };
+        (v.settings || []).forEach((x) => { if (s[x.key] === undefined) s[x.key] = x.default; });
+        history.replaceState(null, "", "#v/" + v.id);
+        startWoordToets(v, s, 20);
+      });
+    }
     const plan = errorPlan(v);
     if (plan.items.length || plan.units.length) box.insertAdjacentHTML("afterbegin", `<div class="card errorcard"><h2>🎯 Toets op basis van je fouten</h2><p class="muted">${plan.items.length} vragen/woorden die eerder fout gingen${plan.units.length ? `, ${plan.units.length} zwakke onderdelen` : ""}${plan.recurring.length ? `. Terugkerend: ${plan.recurring.map((t) => esc(v.tags[t].title)).join(", ")}` : ""}.</p><button id="errorQuizProg" class="primary big">Start een foutgerichte toets (20 vragen)</button></div>`);
     const eq = $("#errorQuizProg");
@@ -837,10 +918,13 @@
   $("#stopBtn").addEventListener("click", () => { if (state.results.length) finish(); else openSetup(vak); });
   $("#againBtn").addEventListener("click", () => {
     if (/^doorloop/.test(state.settings.mode)) return start({ ...state.settings, mode: "", desc: "", count: 20, isRetry: false });
+    if (state.settings.mode === "woorden") return startWoordToets(vak, { ...state.settings, mode: "" }, state.settings.count || 20);
     if (state.settings.mode === "fouten") return startErrorQuiz(vak, { ...state.settings, mode: "", desc: "", count: (Store.getPrefs(vak.id) || {}).count || 20 });
     start({ ...state.settings, isRetry: false, desc: "" });
   });
   $("#errorQuizBtn").addEventListener("click", () => startErrorQuiz(vak, { ...readSettings() }));
+  $("#wordStart").addEventListener("click", () => startWoordToets(vak, { ...readSettings() }, +$("#wordN").value));
+  $("#wordList").addEventListener("click", () => { const t = $("#wordTable"); t.classList.toggle("hidden"); $("#wordList").textContent = t.classList.contains("hidden") ? "📋 Bekijk de lijst" : "Verberg de lijst"; });
   $("#homeBtn").addEventListener("click", () => openSetup(vak));
   $("#resultProgressBtn").addEventListener("click", () => { location.hash = "#voortgang/" + vak.id; });
   $("#retryMistakesBtn").addEventListener("click", () => {
@@ -871,7 +955,7 @@
 
   // studiemodule aansluiten (core/studie-ui.js)
   if (window.StudieUI) StudieUI.init({
-    show, setTheme, start, startErrorQuiz, errorPlan, describeSettings, readSettings, toast, esc, pg, route, renderProfile,
+    show, setTheme, start, startErrorQuiz, errorPlan, zwakkeWoorden, startWoordToets, describeSettings, readSettings, toast, esc, pg, route, renderProfile,
     setVak: (v) => { vak = v; }, getVak: () => vak,
   });
   // synchronisatie: gegevens van een ander toestel zijn binnengekomen → scherm bijwerken (niet midden in een toets)

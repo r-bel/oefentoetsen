@@ -605,6 +605,9 @@
     countAll: (s) => eng.countAll(s),
     fromKey: (k, level) => { const q = eng.fromKey(k, level); return q ? adapt(q) : null; },
     kaarten, kaartUnits: eng.units.filter((u) => u.kind === "vocab").map((u) => u.id),
+    woord(key) { const i = key.indexOf(":"), u = eng.units.find((x) => x.id === key.slice(0, i) && x.kind === "vocab"); if (!u) return null; const rest = key.slice(i + 1), j = rest.lastIndexOf(":"), fr = rest.slice(0, j), dir = rest.slice(j + 1);
+      if (!/^(nl-fr|fr-nl)$/.test(dir)) return null; const it = u.items.find((x) => x.fr === fr); return it ? { id: `${u.id}:${fr}`, label: `${it.fr} = ${it.nl}` } : null; },
+    woordKeys: (id) => [`${id}:nl-fr`],
     check(given, q, level) {
       const r = check(given, q, level);
       if (r.status === "accent" && level === "hard") r.strictNote = "(op 'Moeilijk' telt een accentfout als fout)";

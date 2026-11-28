@@ -1765,6 +1765,9 @@
     tags: TAGS,
     makeQuiz, countAll, check, conclusions, regen, fromKey,
     kaarten, kaartUnits: KAART_UNITS,
+    // slechtst gekende woorden: betekenis, middenkolom en 'vorm herkennen' tellen voor hetzelfde woord
+    woord(key) { const m = /^(vertalen|midden|herkennen):(\d+)$/.exec(key); if (!m) return null; const w = WOORDEN.find((x) => x.nr === +m[2]); return w ? { id: String(w.nr), label: `${w.nr}. ${w.la}${w.mid ? (/^\(/.test(w.mid) ? " " + w.mid : " (" + w.mid + ")") : ""} – ${w.nl}` } : null; },
+    woordKeys: (id) => [`vertalen:${id}`],
     _UNITS: UNITS, _norm: norm, // voor tests
   });
 })();

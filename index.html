@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
 </head>
 <body data-theme="indigo">
   <header class="topbar">
@@ -72,6 +72,13 @@
         </form>
         <button id="errorQuizBtn" class="big errorbtn hidden">🎯 Toets op basis van mijn fouten</button>
         <div id="errorQuizInfo" class="msg"></div>
+        <div id="wordBox" class="wordbox hidden">
+          <div class="section-label">🧠 Slechtst gekende woorden</div>
+          <div id="wordInfo" class="muted small"></div>
+          <div class="dlstart"><label class="muted small">Toets met de <select id="wordN"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="50">50</option></select> slechtst gekende woorden</label>
+            <button id="wordStart" type="button" class="big">🧠 Start de woordentoets</button><button id="wordList" type="button" class="small ghost">📋 Bekijk de lijst</button></div>
+          <div id="wordTable" class="hidden"></div>
+        </div>
         <div id="dlBox" class="dlbox">
           <div class="section-label">📋 Doorloop: alles, één per één</div>
           <p class="muted small">Elke vraag uit je keuze hierboven komt precies één keer aan bod, in de volgorde van de leerstof en telkens op dezelfde manier gevraagd (makkelijk = meerkeuze, normaal en moeilijk = zelf typen waar het kan). Je werkt in blokken; de app onthoudt waar je zit. Op het einde krijg je een rapport per item.</p>
@@ -230,37 +237,37 @@
   <div id="toast" class="toast"></div>
 
   <!-- kern -->
-  <script src="js/config.js?v=31"></script>
-  <script src="js/core/analytics.js?v=31"></script>
-  <script src="js/core/vakken.js?v=31"></script>
-  <script src="js/core/store.js?v=31"></script>
-  <script src="js/core/sync.js?v=31"></script>
-  <script src="js/core/geo.js?v=31"></script>
-  <script src="js/core/studie.js?v=31"></script>
+  <script src="js/config.js?v=32"></script>
+  <script src="js/core/analytics.js?v=32"></script>
+  <script src="js/core/vakken.js?v=32"></script>
+  <script src="js/core/store.js?v=32"></script>
+  <script src="js/core/sync.js?v=32"></script>
+  <script src="js/core/geo.js?v=32"></script>
+  <script src="js/core/studie.js?v=32"></script>
   <!-- vakken: per vak eerst de inhoud, dan de logica -->
-  <script src="vakken/frans-5a/inhoud.js?v=31"></script>
-  <script src="vakken/frans-5a/vak.js?v=31"></script>
-  <script src="vakken/frans-2/inhoud.js?v=31"></script>
-  <script src="vakken/frans-2/vak.js?v=31"></script>
-  <script src="vakken/wiskunde-2-m01/inhoud.js?v=31"></script>
-  <script src="vakken/wiskunde-2-m01/vak.js?v=31"></script>
-  <script src="vakken/wiskunde-2-m04/inhoud.js?v=31"></script>
-  <script src="vakken/wiskunde-2-m04/vak.js?v=31"></script>
-  <script src="vakken/latijn-2/inhoud.js?v=31"></script>
-  <script src="vakken/latijn-2/grammatica.js?v=31"></script>
-  <script src="vakken/latijn-2/vak.js?v=31"></script>
-  <script src="vakken/clil-geschiedenis-2/inhoud.js?v=31"></script>
-  <script src="vakken/clil-geschiedenis-2/vak.js?v=31"></script>
-  <script src="vakken/nederlands-2/inhoud.js?v=31"></script>
-  <script src="vakken/nederlands-2/deel1.js?v=31"></script>
-  <script src="vakken/nederlands-2/vak.js?v=31"></script>
-  <script src="vakken/wiskunde-5/inhoud.js?v=31"></script>
-  <script src="vakken/wiskunde-5/vak.js?v=31"></script>
-  <script src="vakken/wereldorientatie-5/kaart.js?v=31"></script>
-  <script src="vakken/wereldorientatie-5/inhoud.js?v=31"></script>
-  <script src="vakken/wereldorientatie-5/vak.js?v=31"></script>
+  <script src="vakken/frans-5a/inhoud.js?v=32"></script>
+  <script src="vakken/frans-5a/vak.js?v=32"></script>
+  <script src="vakken/frans-2/inhoud.js?v=32"></script>
+  <script src="vakken/frans-2/vak.js?v=32"></script>
+  <script src="vakken/wiskunde-2-m01/inhoud.js?v=32"></script>
+  <script src="vakken/wiskunde-2-m01/vak.js?v=32"></script>
+  <script src="vakken/wiskunde-2-m04/inhoud.js?v=32"></script>
+  <script src="vakken/wiskunde-2-m04/vak.js?v=32"></script>
+  <script src="vakken/latijn-2/inhoud.js?v=32"></script>
+  <script src="vakken/latijn-2/grammatica.js?v=32"></script>
+  <script src="vakken/latijn-2/vak.js?v=32"></script>
+  <script src="vakken/clil-geschiedenis-2/inhoud.js?v=32"></script>
+  <script src="vakken/clil-geschiedenis-2/vak.js?v=32"></script>
+  <script src="vakken/nederlands-2/inhoud.js?v=32"></script>
+  <script src="vakken/nederlands-2/deel1.js?v=32"></script>
+  <script src="vakken/nederlands-2/vak.js?v=32"></script>
+  <script src="vakken/wiskunde-5/inhoud.js?v=32"></script>
+  <script src="vakken/wiskunde-5/vak.js?v=32"></script>
+  <script src="vakken/wereldorientatie-5/kaart.js?v=32"></script>
+  <script src="vakken/wereldorientatie-5/inhoud.js?v=32"></script>
+  <script src="vakken/wereldorientatie-5/vak.js?v=32"></script>
   <!-- interface -->
-  <script src="js/core/studie-ui.js?v=31"></script>
-  <script src="js/core/app.js?v=31"></script>
+  <script src="js/core/studie-ui.js?v=32"></script>
+  <script src="js/core/app.js?v=32"></script>
 </body>
 </html>
