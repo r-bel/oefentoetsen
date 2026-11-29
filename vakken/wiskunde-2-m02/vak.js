@@ -572,6 +572,9 @@
     return BEGRIPPEN.map((b, c) => ({ key: `a_begrip:${c}`, unit: "a_begrip", soort: "Begrip", ask: "Weet je het?", front: esc(b.q), back: esc(b.a), page: "5-12", label: `${b.q} → ${b.a}` }));
   }
 
+  // gedeelde veeltermrekenaar voor de volgende algebra-modules (M06 …)
+  window.WiskAlg = { Q, qAdd, qMul, qNeg, qDiv, qIs, gcd, P, pAdd, pMul, pConst, pEq, pIsConst, pVal, sortKeys, mkey, unkey, parse, tryParse, herleid, isMono,
+    qHtml, monoHtml, lettHtml, polyHtml, mx, polyTxt, HELPERS, preview, checkPoly, numCheck, parseQ, F };
   Vakken.registerModule("wiskunde-2", "m02", {
     id: "wiskunde-2-m02", vak: I.vak, icon: I.icon, theme: I.theme, titel: I.titel, klas: I.klas, bron: I.bron,
     groups: GROUPS.map((g) => ({ id: g.id, short: g.short, titel: g.titel, p: g.p })),
