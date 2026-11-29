@@ -154,10 +154,12 @@
     $$("[data-quick]").forEach((b) => b.addEventListener("click", () => {
       const q = b.dataset.quick === "none" ? null : v.quick[+b.dataset.quick];
       $$(".unit-cb").forEach((cb) => (cb.checked = q ? !!q.select(v.units.find((u) => u.id === cb.value)) : false));
+      openChecked(!!q);
       sync();
     }));
     $("#planForm").classList.add("hidden");
     applySettings(preset || Store.getPrefs(v.id));
+    openChecked();
     renderDlBox(v);
     sync();
     show("screen-setup");
@@ -194,6 +196,9 @@
       else $(`#x-${x.key}`).checked = !!s[x.key];
     });
   }
+  // een dichtgeklapte groep met aangevinkte onderdelen gaat open (anders zie je niet wat er gekozen is)
+  // na een snelknop (close): groepen zonder keuze klappen dicht, zodat de gekozen onderdelen meteen in beeld staan
+  function openChecked(close) { $$("#unitTree details.mission").forEach((d) => { const on = !!d.querySelector(".unit-cb:checked"); if (on) d.open = true; else if (close) d.open = false; }); }
   function sync() {
     $$(".mission-cb").forEach((cb) => {
       const units = $$(`.unit-cb[data-group="${cb.dataset.group}"]`);
