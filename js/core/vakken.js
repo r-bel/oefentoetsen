@@ -45,8 +45,11 @@
       if (list.some((v) => v.id === mod.id)) throw new Error("Vak bestaat al: " + mod.id);
       list.push(mod);
     },
+    // deel van een samengesteld vak (bv. de modules van wiskunde 2de middelbaar): registreert zich niet zelf
+    modules: {},
+    registerModule(parent, code, mod) { (window.Vakken.modules[parent] = window.Vakken.modules[parent] || []).push({ code, mod }); },
     // oude codes (links en bladwijzers van vroeger) blijven werken
-    aliases: { "frans-2-t2": "frans-2", "wiskunde-5-kaap2": "wiskunde-5" },
+    aliases: { "frans-2-t2": "frans-2", "wiskunde-5-kaap2": "wiskunde-5", "wiskunde-2-m01": "wiskunde-2", "wiskunde-2-m04": "wiskunde-2" },
     get: (id) => { id = window.Vakken.aliases[id] || id; return list.find((v) => v.id === id); },
     // inhoud.js-bestanden registreren hun leerstof hier; vak.js haalt ze op
     setInhoud(id, data) { inhoud[id] = data; },

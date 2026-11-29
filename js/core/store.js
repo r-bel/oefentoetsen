@@ -67,11 +67,43 @@
       return d;
     },
   };
+  // Samengevoegde vakken: de oude losse vakken worden een module van één vak (sleutels krijgen de modulecode als voorvoegsel).
+  // Idempotent: draait bij elke ensure(), dus ook voor gegevens die via synchronisatie van een ouder toestel binnenkomen.
+  const FOLD = { "wiskunde-2-m01": ["wiskunde-2", "m01"], "wiskunde-2-m04": ["wiskunde-2", "m04"] };
+  function fold(p) {
+    Object.entries(FOLD).forEach(([old, [nu, code]]) => {
+      const pu = (u) => (u ? code + "_" + u : u), pk = (k) => code + "/" + k, pt = (t) => (t ? code + "_" + t : t);
+      const mapKeys = (o, f, fv) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [f(k), fv ? fv(v) : v]));
+      const pe = (e) => { const i = e.indexOf("¦"); return i < 0 ? pk(e) : pu(e.slice(0, i)) + "¦" + pk(e.slice(i + 1)); };
+      if (p.items[old]) { p.items[nu] = { ...(p.items[nu] || {}), ...mapKeys(p.items[old], pk, (v) => ({ ...v, unit: pu(v.unit) })) }; delete p.items[old]; }
+      p.sessions.forEach((x) => {
+        if (x.vak !== old) return;
+        x.vak = nu; x.units = mapKeys(x.units, pu); x.tags = mapKeys(x.tags, pt); x.sel = (x.sel || []).map(pu);
+        x.mistakes = (x.mistakes || []).map((m) => ({ ...m, unit: pu(m.unit), tag: pt(m.tag) }));
+      });
+      const st = p.studie;
+      if (st.kaarten[old]) { st.kaarten[nu] = { ...(st.kaarten[nu] || {}), ...mapKeys(st.kaarten[old], pk) }; delete st.kaarten[old]; }
+      if (st.recent[old]) { st.recent[nu] = [...(st.recent[nu] || []), ...st.recent[old]].slice(-40); delete st.recent[old]; }
+      st.toetsen.forEach((t) => { if (t.vak === old) { t.vak = nu; if (t.sel) t.sel = { ...t.sel, units: (t.sel.units || []).map(pu) }; } });
+      if (p.prefs[old]) {
+        const o = p.prefs[old], n = p.prefs[nu];
+        p.prefs[nu] = n ? { ...n, units: [...new Set([...(n.units || []), ...(o.units || []).map(pu)])] } : { ...o, units: (o.units || []).map(pu) };
+        delete p.prefs[old];
+      }
+      const dl = p.doorloop[old];
+      if (dl) {
+        if (!dl.gone && !(p.doorloop[nu] && !p.doorloop[nu].gone && (p.doorloop[nu].upd || "") > (dl.upd || "")))
+          p.doorloop[nu] = { ...dl, keys: (dl.keys || []).map(pe), res: mapKeys(dl.res, pe), skip: (dl.skip || []).map(pe), sel: dl.sel ? { ...dl.sel, units: (dl.sel.units || []).map(pu) } : dl.sel };
+        delete p.doorloop[old];
+      }
+    });
+    return p;
+  }
   function ensure(p) {
     p.prefs = p.prefs || {}; p.items = p.items || {}; p.sessions = p.sessions || []; p.doorloop = p.doorloop || {}; p.woorden = p.woorden || {};
     const s = (p.studie = p.studie || {});
     s.cfg = s.cfg || {}; s.toetsen = s.toetsen || []; s.kaarten = s.kaarten || {}; s.log = s.log || {}; s.recent = s.recent || {};
-    return p;
+    return fold(p);
   }
 
   const ls = {

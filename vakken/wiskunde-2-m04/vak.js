@@ -613,7 +613,7 @@
     return out;
   }
 
-  Vakken.register({
+  Vakken.registerModule("wiskunde-2", "m04", {
     id: "wiskunde-2-m04", vak: I.vak, icon: I.icon, theme: I.theme, titel: I.titel, klas: I.klas, bron: I.bron,
     groups: GROUPS.map((g) => ({ id: g.id, short: g.short, titel: g.titel, p: g.p })),
     units: UNITS.map((u) => ({ id: u.id, group: u.group, label: u.label, page: u.page })),
