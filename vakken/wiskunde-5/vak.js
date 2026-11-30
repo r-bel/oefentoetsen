@@ -596,7 +596,7 @@
   });
 
   // ---------- H. hoofdrekenen met natuurlijke getallen (rekentrucjes) ----------
-  const TRUC_NAT = ["× 5", "× 25", "× 50", "× 10, 100, 1000", ": 5", ": 25", ": 50", ": 10, 100, 1000", "+ en − (compenseren)", "× (splitsen)", ": (splitsen)"];
+  const TRUC_NAT = ["× 5", "× 25", "× 50", "× 10, 100, 1000", ": 5", ": 25", ": 50", ": 10, 100, 1000", "+ en − (compenseren)", "× (splitsen)", ": (splitsen)", "+ grote getallen", "− grote getallen"];
   unit({
     id: "hr_nat", cases: TRUC_NAT.length, caseNames: TRUC_NAT,
     gen(level, c = rnd(0, TRUC_NAT.length - 1)) {
@@ -613,14 +613,16 @@
         case 7: b = pick([10, 100, 1000]); ans = rnd(12, 980); a = ans * b; op = ":"; truc = "schrap evenveel nullen als in de deler"; break;
         case 8: { const plus = Math.random() < 0.5, k = pick([1, 2, 3, 5]); b = rnd(1, 7) * (e ? 100 : 1000) - k; a = rnd(e ? 120 : 1200, e ? 900 : 9800) + (plus ? 0 : b); op = plus ? "+" : "−"; truc = plus ? `+ ${G_(b + k)} en dan − ${k}` : `− ${G_(b + k)} en dan + ${k}`; break; }
         case 9: { b = rnd(3, 9); a = pick([rnd(12, 49), rnd(51, 99), rnd(19, 99)]); if (!e && Math.random() < 0.5) { a = rnd(11, 25); b = pick([12, 15, 35, 45, 24]); } op = "×"; truc = `splits: ${a} × ${b} = ${Math.floor(a / 10) * 10} × ${b} + ${a % 10} × ${b}`; break; }
-        default: b = rnd(3, 9); ans = rnd(e ? 12 : 21, e ? 40 : 160); a = ans * b; op = ":"; truc = `splits ${G_(a)} in stukken die je makkelijk door ${b} deelt`;
+        case 10: b = rnd(3, 9); ans = rnd(e ? 12 : 21, e ? 40 : 160); a = ans * b; op = ":"; truc = `splits ${G_(a)} in stukken die je makkelijk door ${b} deelt`; break;
+        case 11: a = rnd(100, 899) * 1000 + rnd(1, 9) * 100 + pick([0, 50]); b = e ? rnd(1, 9) * 1000 + rnd(1, 9) * 100 + pick([0, 50]) : rnd(10, 49) * 1000 + rnd(1, 9) * 100 + 50; op = "+"; truc = `splits: + ${G_(Math.floor(b / 1000) * 1000)} en dan + ${G_(b % 1000)}`; break;
+        default: b = rnd(e ? 1 : 10, e ? 9 : 49) * 1000 + rnd(1, 9) * 100 + pick([0, 50]); a = rnd(100, 899) * 1000 + rnd(1, 9) * 100 + b % 1000 * 0 + pick([0, 50]); if (a <= b) a += b; op = "−"; truc = `splits: − ${G_(Math.floor(b / 1000) * 1000)} en dan − ${G_(b % 1000)}`;
       }
       if (ans === undefined) ans = op === "×" ? a * b : op === "+" ? a + b : a - b;
       return numQ(base(this, { instruction: "Reken uit het hoofd. Denk aan de rekentrucjes!", prompt: `${G_(a)} ${op} ${G_(b)} = …`, hint: e ? `truc: ${truc}` : "", answerShown: `${G_(ans)} <small>(${truc})</small>` }), ans, "hoofdrekenen");
     },
   });
   // ---------- H. hoofdrekenen met kommagetallen ----------
-  const TRUC_KOMMA = ["optellen", "aftrekken", "× 10, 100, 1000", ": 10, 100, 1000", "kommagetal × getal", "kommagetal : getal", "× 5, 25, 50", ": 5, 25, 50"];
+  const TRUC_KOMMA = ["optellen", "aftrekken", "× 10, 100, 1000", ": 10, 100, 1000", "kommagetal × getal", "kommagetal : getal", "× 5, 25, 50", ": 5, 25, 50", "optellen (ongelijk aantal cijfers na de komma)", "aftrekken (ongelijk aantal cijfers na de komma)", "groot kommagetal × getal", "groot kommagetal : getal"];
   unit({
     id: "hr_komma", cases: TRUC_KOMMA.length, caseNames: TRUC_KOMMA,
     gen(level, c = rnd(0, TRUC_KOMMA.length - 1)) {
@@ -634,7 +636,11 @@
         case 4: b = rnd(3, 9); a = pick([0.25, 0.5, 0.75, 1.5, 2.5, d1(0.2, 4.9), 0.4, 0.06, 1.25]); op = "×"; truc = `reken zonder komma (${Math.round(a * 100)} × ${b}) en zet de komma terug`; break;
         case 5: b = rnd(3, 9); ans = pick([d1(0.1, 1.9), rnd(1, 15) / 100, d1(1, 9)]); a = +(ans * b).toFixed(3); op = ":"; truc = `denk aan tienden of honderdsten: ${N(a)} = ${Math.round(a * (ans < 0.1 ? 100 : 10))} ${ans < 0.1 ? "honderdsten" : "tienden"}`; break;
         case 6: b = pick([5, 25, 50]); a = b === 25 ? pick([0.4, 0.8, 1.2, 1.6, 2.4, 0.04, 3.2]) : pick([d1(0.2, 9.8), 2.4, 0.6, 1.8, 0.12]); op = "×"; truc = b === 5 ? "× 10 : 2" : b === 25 ? "× 100 : 4" : "× 100 : 2"; break;
-        default: b = pick([5, 25, 50]); ans = pick([0.2, 0.4, 0.5, 1.2, 0.6, 2.4, 0.14, 0.08]); a = +(ans * b).toFixed(3); op = ":"; truc = b === 5 ? "× 2 : 10" : b === 25 ? "× 4 : 100" : "× 2 : 100";
+        case 7: b = pick([5, 25, 50]); ans = pick([0.2, 0.4, 0.5, 1.2, 0.6, 2.4, 0.14, 0.08]); a = +(ans * b).toFixed(3); op = ":"; truc = b === 5 ? "× 2 : 10" : b === 25 ? "× 4 : 100" : "× 2 : 100"; break;
+        case 8: a = pick([d1(100, 999), d2(100, 999), rnd(100000, 999999) / 1000]); b = pick([d2(10, 99), d1(1, 99), rnd(1000, 9999) / 1000]); op = "+"; truc = "zet eenheden onder eenheden: vul aan met nullen (12,25 + 158,80)"; break;
+        case 9: a = pick([d2(100, 999), d1(100, 999)]); b = pick([d1(10, 99), d2(10, 99), rnd(1, 9) / 1000 + rnd(10, 99)]); b = Math.min(b, a - 1); op = "−"; truc = "vul aan met nullen tot hetzelfde aantal cijfers na de komma (25,90)"; break;
+        case 10: if (Math.random() < 0.5) { a = d1(100, 300); b = pick([2, 3, 4, 5]); truc = `splits: ${Math.floor(a)} × ${b} + ${N(+(a - Math.floor(a)).toFixed(1))} × ${b}`; } else { a = d2(10, 99); b = pick([10, 50, 100]); truc = b === 50 ? "× 100 : 2" : `de komma schuift ${String(b).length - 1} plaats(en)`; } op = "×"; break;
+        default: b = pick([2, 4, 5]); ans = pick([d1(50, 200), d2(10, 99)]); a = +(ans * b).toFixed(3); op = ":"; truc = `splits ${N(a)} in stukken die je makkelijk door ${b} deelt`;
       }
       if (ans === undefined) ans = +(op === "×" ? a * b : op === "+" ? a + b : op === "−" ? a - b : a / b).toFixed(6);
       return numQ(base(this, { instruction: "Reken uit het hoofd.", prompt: `${N(a)} ${op} ${G_(N(b))} = …`, hint: e ? `truc: ${truc}` : "", answerShown: `${N(ans)} <small>(${truc})</small>` }), ans, "hoofdrekenen",
@@ -834,7 +840,7 @@
     pts.forEach((p, i) => { const v = [cx - p[0], cy - p[1]], vl = Math.hypot(...v); plot.raw(`<text x="${plot.X(p[0] + (v[0] / vl) * 0.75)}" y="${plot.Y(p[1] + (v[1] / vl) * 0.75) + 4}" text-anchor="middle" font-size="11" fill="#d97706">${t.A[i]}°</text>`); });
     return plot.svg();
   }
-  const DH = ["volgens de hoeken (figuur)", "volgens de zijden (figuur)", "volgens zijden én hoeken (figuur)", "uit de maten (zonder figuur)", "kan dat bestaan?"];
+  const DH = ["volgens de hoeken (figuur)", "volgens de zijden (figuur)", "volgens zijden én hoeken (figuur)", "uit de maten (zonder figuur)", "kan dat bestaan?", "tel zijden en hoeken"];
   const KAN = [
     ["een rechthoekige, gelijkbenige driehoek", true], ["een stomphoekige, gelijkzijdige driehoek", false], ["een rechthoekige, gelijkzijdige driehoek", false],
     ["een stomphoekige, gelijkbenige driehoek", true], ["een scherphoekige, ongelijkzijdige driehoek", true], ["een driehoek met twee rechte hoeken", false],
@@ -848,6 +854,13 @@
       const svg = c === 3 ? "" : `<div class="figwide">${driehoekSvg(t)}</div>`;
       const prompt = c === 3 ? `zijden: ${t.z.map((x) => N(x) + " cm").join(", ")} · hoeken: ${t.A.map((x) => x + "°").join(", ")}` : "";
       const pickRow = (lbl, arr) => ({ label: lbl, opts: arr.map((x) => ({ v: x, html: x })) });
+      if (c === 5) {
+        const gz = t.tz === "gelijkzijdig" ? 3 : t.tz === "gelijkbenig" ? 2 : 0, rh = t.A.filter((a) => a === 90).length, st = t.A.filter((a) => a > 90).length, sc = t.A.filter((a) => a < 90).length;
+        const vals = [gz, rh, st, sc], lbl = ["gelijke zijden", "rechte hoeken", "stompe hoeken", "scherpe hoeken"];
+        return base(this, { mode: "fields", instruction: "Vul het aantal in. <small>(geen gelijke zijden = 0)</small>", prompt, svg, fields: lbl.map((l) => ({ label: "", suffix: l, num: true, short: true })), right: vals.map(String), tag: "driehoeken",
+          answerShown: `${lbl.map((l, i) => `${vals[i]} ${l}`).join(", ")} → een ${t.th}e, ${t.tz}e driehoek`,
+          chk: (g) => { const bad = vals.map((v, i) => (parseNum(g[i]) === v ? null : lbl[i])).filter(Boolean); return !bad.length ? { status: "correct" } : { status: "wrong", tag: "driehoeken", note: `Fout bij: ${bad.join(", ")}.` }; } });
+      }
       if (c === 0) return base(this, { mode: "mc", instruction: "Benoem de driehoek volgens de <b>hoeken</b>.", prompt, svg, options: DH_H.map((x) => ({ v: x, html: x })), answer: t.th, answerShown: `${t.th} (grootste hoek ${Math.max(...t.A)}°)`, tag: "driehoeken" });
       if (c === 1) return base(this, { mode: "mc", instruction: "Benoem de driehoek volgens de <b>zijden</b>.", prompt, svg, options: DH_Z.map((x) => ({ v: x, html: x })), answer: t.tz, answerShown: t.tz, tag: "driehoeken" });
       return base(this, { mode: "pick", instruction: "Benoem de driehoek volgens de hoeken én volgens de zijden.", prompt, svg, picks: [pickRow("hoeken", DH_H), pickRow("zijden", DH_Z)], answerShown: `${t.th}, ${t.tz}`, tag: "driehoeken",
@@ -914,6 +927,92 @@
         return base(this, { mode: "click", instruction: `Maak van ABCD een <b>${naam}</b>: duid het hoekpunt D aan.`, prompt: "", svg: plot.svg(), solutionSvg: sol.svg(), nPts: 1, names: ["D"],
           answerShown: `D(${D[0]}, ${D[1]})`, right: [D], tag: "vierhoeken", chk: (g) => (g && g[0] && eqS(g[0], D) ? { status: "correct" } : { status: "wrong", tag: "vierhoeken", note: `Vanuit C ga je evenwijdig met BA: D(${D[0]}, ${D[1]}).` }) });
       }
+    },
+  });
+
+
+  // ---------- G. natuurlijke getallen op de getallenas ----------
+  function asSvg(labels, dir) {
+    const n = labels.length, W = 400, x0 = 40, dx = (W - 2 * x0) / (n - 1);
+    const ticks = labels.map((l, i) => { const x = x0 + i * dx, blank = /^\(/.test(l); return `<line x1="${x}" y1="36" x2="${x}" y2="50" stroke="currentColor" stroke-width="2"/><text x="${x}" y="${blank ? 70 : 26}" text-anchor="middle" font-size="${blank ? 13 : 12.5}" font-weight="700" fill="${blank ? "#6366f1" : "currentColor"}">${l}</text>`; }).join("");
+    const arrow = dir < 0 ? `<path d="M4,43 l12,-7 l0,14 z" fill="currentColor"/>` : `<path d="M${W - 4},43 l-12,-7 l0,14 z" fill="currentColor"/>`;
+    return `<svg viewBox="0 0 ${W} 80" width="${W}" role="img" aria-label="getallenas" style="max-width:100%"><line x1="6" y1="43" x2="${W - 6}" y2="43" stroke="currentColor" stroke-width="2"/>${arrow}${ticks}</svg>`;
+  }
+  const GA = ["oplopend: sprong zoeken", "aflopend (pijl naar links)", "kleine sprongen in grote getallen"];
+  unit({
+    id: "getallenas_nat", cases: GA.length, caseNames: GA,
+    gen(level, c = rnd(0, GA.length - 1)) {
+      const n = 6;
+      let step, start, known;
+      if (c === 0) { step = pick(level === "easy" ? [100, 1000, 10000] : [200, 250, 500, 2000, 2500, 5000, 20000]); start = rnd(10, 800) * 1000 + rnd(0, 9) * 50; known = [0, 2]; }
+      else if (c === 1) { step = -pick(level === "easy" ? [1000, 10000, 100000] : [5000, 25000, 50000, 70000]); start = rnd(600, 950) * 1000 + pick([0, 750, 500]); known = [0, 1]; }
+      else { step = pick([50, 25, 20, 5, 10]); start = rnd(100, 990) * 1000 + rnd(1, 9) * 100; known = [0, 3]; }
+      const vals = Array.from({ length: n }, (_, i) => start + i * step);
+      const blanks = [0, 1, 2, 3, 4, 5].filter((i) => !known.includes(i)).slice(0, level === "easy" ? 2 : 4);
+      const labels = vals.map((v, i) => (known.includes(i) ? G_(v) : blanks.includes(i) ? `(${blanks.indexOf(i) + 1})` : ""));
+      return base(this, { mode: "fields", instruction: "Vul de getallenas aan. Zoek eerst de sprong tussen twee streepjes.", prompt: "", svg: `<div class="figwide">${asSvg(labels, Math.sign(step))}</div>`,
+        fields: blanks.map((b, k) => ({ label: `(${k + 1})`, num: true })), right: blanks.map((b) => String(vals[b])), tag: "rijen",
+        answerShown: `sprong ${step > 0 ? "+" : "−"} ${G_(Math.abs(step))}: ` + blanks.map((b, k) => `(${k + 1}) ${G_(vals[b])}`).join(" · "),
+        chk: (g) => { const bad = blanks.filter((b, k) => !eqNum(parseNum(g[k]), vals[b])); return !bad.length ? { status: "correct" } : { status: "wrong", tag: "rijen", note: `Fout bij ${bad.map((b) => `(${blanks.indexOf(b) + 1})`).join(", ")}. De sprong is ${step > 0 ? "+" : "−"} ${G_(Math.abs(step))}.` }; } });
+    },
+  });
+  // ---------- G. natuurlijke getallen ordenen ----------
+  const ON = ["van klein naar groot", "van groot naar klein", "zelfde cijfers, andere plaats"];
+  unit({
+    id: "ordenen_nat", cases: ON.length, caseNames: ON,
+    gen(level, c = rnd(0, ON.length - 1)) {
+      const k = level === "easy" ? 4 : 5, desc = c === 1 || (c === 2 && Math.random() < 0.4);
+      let nums;
+      for (let t = 0; t < 100; t++) {
+        if (c === 2) { const dg = shuffle([rnd(1, 9), rnd(1, 9), rnd(0, 9), rnd(0, 9), rnd(0, 9), 0]); const perms = new Set(); for (let z = 0; perms.size < k && z < 400; z++) { const a = shuffle(dg); if (a[0]) perms.add(+a.join("")); } nums = [...perms].slice(0, k); }
+        else { const b = rnd(100, 980) * 1000; nums = Array.from({ length: k }, () => b + pick([0, 1, 10, 100]) * rnd(0, 9) * 10 + rnd(0, 9) * pick([1000, 100])); }
+        if (new Set(nums).size === k) break;
+      }
+      const sorted = nums.slice().sort((a, b) => (desc ? b - a : a - b)), ans = sorted.join(" "), wat = desc ? "van groot naar klein" : "van klein naar groot";
+      return base(this, { mode: "order", instruction: `Rangschik de getallen <b>${wat}</b>.`, prompt: nums.map(G_).join(" &nbsp; · &nbsp; "),
+        chunks: shuffle(nums.map(String)), accepted: [ans], right: ans, orderPh: `… ${wat} …`, chunkHtml: (x) => G_(x), answerShown: sorted.map(G_).join(desc ? " &gt; " : " &lt; "), tag: "getallen",
+        chk: (g) => (String(g).trim() === ans ? { status: "correct" } : { status: "wrong", tag: "getallen", note: String(g).trim() === sorted.slice().reverse().join(" ") ? `Omgekeerde volgorde: lees goed (${wat}).` : "Vergelijk eerst de HD, dan de TD, D, H …" }) });
+    },
+  });
+  // ---------- G. combinaties tellen ----------
+  const VOOR = ["garnaalkroketten", "soep", "tomaat-garnaal", "slaatje", "kaaskroketten"], HOOFD = ["spaghetti", "vis met puree", "hamburger met frietjes", "kip met appelmoes", "lasagne", "vol-au-vent"], DESS = ["ijsje", "chocolademousse", "fruitsla", "pannenkoek"];
+  const CB = ["menukaart: voor- en hoofdgerecht", "menukaart met dessert", "kleren combineren", "ijsjes: smaak en hoorntje of potje", "wat als er één keuze bijkomt?"];
+  unit({
+    id: "combinaties", cases: CB.length, caseNames: CB,
+    gen(level, c = rnd(0, CB.length - 1)) {
+      const lijst = (arr) => arr.map(esc).join(", ");
+      let txt, ans, uit;
+      if (c === 0 || c === 4) {
+        const v = shuffle(VOOR).slice(0, rnd(2, 3)), h = shuffle(HOOFD).slice(0, rnd(2, 4));
+        if (c === 0) { txt = `Op de menukaart staan als voorgerecht: ${lijst(v)}. Als hoofdgerecht: ${lijst(h)}. Hoeveel verschillende combinaties van één voorgerecht en één hoofdgerecht kan je maken?`; ans = v.length * h.length; uit = `${v.length} × ${h.length} = ${ans}`; }
+        else { txt = `Je kan kiezen uit ${v.length} voorgerechten en ${h.length} hoofdgerechten. De kok voegt nog één hoofdgerecht toe. Hoeveel combinaties van voor- en hoofdgerecht zijn er nu?`; ans = v.length * (h.length + 1); uit = `${v.length} × ${h.length + 1} = ${ans}`; }
+      } else if (c === 1) { const a = rnd(2, 3), b = rnd(2, 4), d = rnd(2, 3); txt = `Een restaurant heeft ${a} voorgerechten, ${b} hoofdgerechten en ${d} desserts (${lijst(DESS.slice(0, d))}). Hoeveel verschillende menu's met één voorgerecht, één hoofdgerecht en één dessert zijn er?`; ans = a * b * d; uit = `${a} × ${b} × ${d} = ${ans}`; }
+      else if (c === 2) { const a = rnd(2, 5), b = rnd(2, 4), sch = level === "easy" ? 1 : rnd(1, 2); txt = `Iemand heeft ${a} T-shirts, ${b} broeken${sch > 1 ? ` en ${sch} paar schoenen` : ""}. Hoeveel verschillende combinaties kan hij maken?`; ans = a * b * sch; uit = `${a} × ${b}${sch > 1 ? ` × ${sch}` : ""} = ${ans}`; }
+      else { const a = rnd(3, 8); txt = `Een ijsjeskraam heeft ${a} smaken. Je kiest één smaak, in een hoorntje of in een potje. Hoeveel verschillende ijsjes kan je kiezen?`; ans = a * 2; uit = `${a} × 2 = ${ans}`; }
+      return numQ(base(this, { instruction: "Lees en los op. <small>Tip: maak een boomdiagram of een tabel.</small>", prompt: txt, answerShown: `${ans} <small>(${uit})</small>`, itemLabel: CB[c] }), ans, "kans",
+        { note: (x) => (x !== null && txt.match(/\d+/g) && x === txt.match(/\d+/g).slice(0, 3).reduce((s, y) => s + +y, 0) ? "Je telde op; elke keuze kan met elke andere: vermenigvuldig." : "") });
+    },
+  });
+  // ---------- K. een gevraagde driehoek tekenen (rooster) ----------
+  const DT = ["rechthoekige gelijkbenige driehoek", "stomphoekige ongelijkzijdige driehoek", "rechthoekige ongelijkzijdige driehoek", "gelijkbenige driehoek (niet rechthoekig)"];
+  unit({
+    id: "driehoek_tekenen", cases: DT.length, caseNames: DT,
+    gen(level, c = rnd(0, DT.length - 1)) {
+      const M = 6, mk = () => new Geo.Plot(-M, M, -M, M, { unit: 24, pad: 8, grid: true });
+      const L = c === 3 ? pick([2, 4, 6]) : rnd(3, 6), A = [rnd(-5, 5 - L), rnd(-4, 0)], B = [A[0] + L, A[1]];
+      const plot = mk(); plot.seg(A, B, "g-line"); plot.point(A, "A", "g-dot"); plot.point(B, "B", "g-dot");
+      const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+      const hk = (P, Q, R) => { const u = [Q[0] - P[0], Q[1] - P[1]], v = [R[0] - P[0], R[1] - P[1]]; return u[0] * v[0] + u[1] * v[1]; }; // >0 scherp, 0 recht, <0 stomp
+      const type = (C) => { const P = [A, B, C]; if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) === 0) return null; const dots = [hk(A, B, C), hk(B, C, A), hk(C, A, B)], z = [d2(A, B), d2(B, C), d2(C, A)];
+        const th = dots.some((x) => x === 0) ? "rechthoekig" : dots.some((x) => x < 0) ? "stomphoekig" : "scherphoekig", ng = new Set(z).size, tz = ng === 1 ? "gelijkzijdig" : ng === 2 ? "gelijkbenig" : "ongelijkzijdig"; return { th, tz }; };
+      const want = [["rechthoekig", "gelijkbenig"], ["stomphoekig", "ongelijkzijdig"], ["rechthoekig", "ongelijkzijdig"], ["!rechthoekig", "gelijkbenig"]][c];
+      const ok = (t) => t && (want[0][0] === "!" ? t.th !== want[0].slice(1) : t.th === want[0]) && t.tz === want[1];
+      // voorbeeldoplossing
+      let C0 = null; for (let x = -M; x <= M && !C0; x++) for (let y = A[1] + 1; y <= M && !C0; y++) if (ok(type([x, y]))) C0 = [x, y];
+      const sol = mk(); if (C0) sol.poly([A, B, C0], "g-sol"); sol.point(A, "A", "g-dot"); sol.point(B, "B", "g-dot"); if (C0) sol.point(C0, "C", "g-dot");
+      return base(this, { mode: "click", instruction: `Teken een <b>${DT[c]}</b> ABC: duid het hoekpunt C aan.`, prompt: "<small>Tip: controleer de hoeken met je geodriehoek en tel de hokjes voor de zijden.</small>",
+        svg: plot.svg(), solutionSvg: sol.svg(), nPts: 1, names: ["C"], answerShown: C0 ? `bv. C(${C0[0]}, ${C0[1]})` : "", right: [C0], tag: "driehoeken",
+        chk: (g) => { const t = g && g[0] ? type(g[0]) : null; if (ok(t)) return { status: "correct" }; return { status: "wrong", tag: "driehoeken", note: t ? `Jouw driehoek is ${t.th} en ${t.tz}.` : "A, B en C mogen niet op één rechte liggen." }; } });
     },
   });
 
@@ -1013,6 +1112,7 @@
       { label: "✏️ Toetswijzer cijferen", select: (u) => u.group === "C" },
       { label: "📏 Toetswijzer meten", select: (u) => u.group === "M" },
       { label: "📐 Toetswijzer meetkunde", select: (u) => u.group === "K" },
+      { label: "📝 Herhalingsbundel toetsenweek", select: (u) => ["plaatswaarde", "getallenas_nat", "rijen", "ordenen_nat", "combinaties", "kans", "hr_nat", "hr_komma", "hoek_soort", "hoek_meten", "hoek_tekenen", "vierhoeken", "driehoeken", "driehoek_tekenen", "vierhoek_tekenen", "cirkel"].includes(u.id) },
       { label: "🍰 Breuken", select: (u) => ["gehelen", "breuk", "vereenvoudig", "ordenen", "gelijkwaardig", "getallenas", "optellen", "aftrekken", "breukvan", "breuk_geheel"].includes(u.id) },
       { label: "📐 Hoeken", select: (u) => /^hoek/.test(u.id) },
       { label: "🕒 Klok", select: (u) => /^(klok|tijd|uur)/.test(u.id) },
