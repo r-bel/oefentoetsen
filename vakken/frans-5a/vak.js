@@ -25,7 +25,7 @@
     return (s || "")
       .toLowerCase()
       .replace(/[’‘`´]/g, "'")
-      .replace(/[.,!?;:«»"]/g, " ")
+      .replace(/[.,!?;:«»"…]/g, " ")
       .replace(/'\s+/g, "'")
       .replace(/\s+/g, " ")
       .trim();

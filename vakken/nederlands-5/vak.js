@@ -13,7 +13,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const typed = (level, p = 0.6) => (level === "easy" ? false : level === "hard" || Vakken.vast ? true : Math.random() < p);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const norm = (s) => String(s ?? "").toLowerCase().replace(/[.!?,]/g, "").replace(/\s+/g, " ").trim();
+  const norm = (s) => String(s ?? "").toLowerCase().replace(/[.!?,…]/g, "").replace(/\s+/g, " ").trim();
 
   // ---------- werkwoordsvormen ----------
   // p: 0-5 (ik, jij, hij, wij, jullie, zij); inv: onderwerp staat na de persoonsvorm

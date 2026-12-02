@@ -13,7 +13,7 @@
   const uniq = (arr) => [...new Set(arr)];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const strip = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.!?;:«»"()]/g, " ").replace(/\s+/g, " ").trim();
+  const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.!?;:«»"()…]/g, " ").replace(/\s+/g, " ").trim();
   const noArt = (s) => s.replace(/^(une|un|les|le|la|des|du|de la)\s+/, "").replace(/^(de l'|l')/, "");
   const typed = (level, p = 0.5) => (level === "easy" ? false : level === "hard" || Vakken.vast ? true : Math.random() < p);
   const nOpts = (level) => (level === "easy" ? 3 : 4);

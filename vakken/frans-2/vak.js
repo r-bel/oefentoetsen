@@ -22,7 +22,7 @@
   const uniq = (arr) => [...new Set(arr)];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const strip = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.,!?;:«»"]/g, " ").replace(/'\s+/g, "'").replace(/\s+/g, " ").trim();
+  const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.,!?;:«»"…]/g, " ").replace(/'\s+/g, "'").replace(/\s+/g, " ").trim();
   function variants(text) {
     const out = [];
     text.split(/\s+\/\s+/).map((t) => t.trim()).filter(Boolean).forEach((p) => {

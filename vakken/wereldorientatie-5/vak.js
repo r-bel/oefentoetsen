@@ -20,7 +20,7 @@
 
   // ---------- tekst en getallen nakijken ----------
   const strip = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const norm = (s) => strip(String(s ?? "").toLowerCase()).replace(/[’‘`´]/g, "'").replace(/[.!?;:"()]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim().replace(/^(de|het|een|in de|in het)\s+/, "");
+  const norm = (s) => strip(String(s ?? "").toLowerCase()).replace(/[’‘`´]/g, "'").replace(/[.!?;:"()…]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim().replace(/^(de|het|een|in de|in het)\s+/, "");
   function lev(a, b) {
     const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
     for (let j = 1; j <= n; j++) d[0][j] = j;

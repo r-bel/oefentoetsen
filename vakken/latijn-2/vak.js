@@ -19,7 +19,7 @@
   const uniq = (arr) => [...new Set(arr)];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const noMacron = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
-  const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.!?:"()]/g, " ").replace(/\s+/g, " ").trim();
+  const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.!?:"()…]/g, " ").replace(/\s+/g, " ").trim();
   const lev = (a, b) => {
     if (Math.abs(a.length - b.length) > 2) return 3;
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
