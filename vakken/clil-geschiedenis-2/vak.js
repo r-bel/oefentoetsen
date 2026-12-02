@@ -195,6 +195,86 @@
     },
   });
 
+
+  // ============================================================
+  // EXAMEN: alle KT's, kahoots en taken van het bundeltje (vraag + verbetersleutel van de leerkracht)
+  // ============================================================
+  const X = Vakken.inhoud("clil-geschiedenis-2-examen");
+  const kw = (g, acc) => { const t = strip(norm(g)); if (!t) return { status: "wrong" }; return acc.every((grp) => grp.some((a) => t.includes(strip(norm(a))))) ? { status: "correct" } : { status: "wrong" }; };
+  function qaUnit(id, group, label, page, LIST, tag, nl) {
+    return unit({
+      id, group, label, page, tag, rule: nl ? "Studeer de antwoorden in het Nederlands, zoals in de taak." : "Réponds en français, avec une phrase complète si on le demande (sujet + verbe).",
+      items: () => LIST.map((x, i) => ({ x, i })),
+      gen(level, { x, i }) {
+        const q = base(this, { instruction: nl ? "Beantwoord de vraag." : "Réponds à la question.", prompt: esc(x.q), answerShown: esc(x.a), key: `${id}:${i}`, itemLabel: `${x.q} → ${x.a}`, tag });
+        if (level === "hard" || (level === "normal" && Math.random() < 0.4 && !Vakken.vast)) return Object.assign(q, { mode: "text", noKeyboard: !!nl, hint: level === "normal" ? "Typ de kernwoorden van het antwoord." : "", chk: (g) => (x.acc ? kw(g, x.acc) : checkText(g, [x.a])) });
+        return mc(q, x.a, x.f || LIST.map((y) => y.a), level);
+      },
+    });
+  }
+  function multiUnit(id, group, label, page, LIST, tag) {
+    return unit({
+      id, group, label, page, tag, rule: "Duid alles aan wat juist is – niet meer en niet minder.",
+      items: () => LIST.map((x, i) => ({ x, i })),
+      gen(level, { x, i }) {
+        return base(this, { mode: "multi", instruction: "Duid <b>alles</b> aan wat juist is.", prompt: esc(x.q), multiLabel: "kies alles wat juist is", opts: shuffle(x.opts).map((o) => ({ v: o, html: esc(o) })), answerSet: x.good, answerShown: x.good.map(esc).join(" · "), key: `${id}:${i}`, itemLabel: x.q, tag,
+          chk: (g) => { const sel = (g && g.sel) || []; const ok = sel.length === x.good.length && sel.every((v) => x.good.includes(v)); return ok ? { status: "correct" } : { status: "wrong", note: `${sel.filter((v) => x.good.includes(v)).length} van de ${x.good.length} juist${sel.some((v) => !x.good.includes(v)) ? ", maar ook iets fout aangeduid" : ""}.` }; } });
+      },
+    });
+  }
+  const blanks = (t) => [...t.matchAll(/\{([^}]+)\}/g)].map((m) => m[1].split("|"));
+  function trousUnit(id, group, label, page, LIST, tag) {
+    const POOL = uniq(LIST.flatMap((t) => blanks(t).map((b) => b[0])));
+    return unit({
+      id, group, label, page, tag, rule: "Lees de hele zin en vul het juiste woord in. Let op de spelling en de accenten.",
+      items: () => LIST.map((t, i) => ({ t, i })),
+      gen(level, { t, i }) {
+        const B = blanks(t); let n = 0;
+        const prompt = esc(t).replace(/\{[^}]+\}/g, () => `<b class="acc">(${++n})</b>`);
+        const shown = esc(t).replace(/\{([^}|]+)[^}]*\}/g, "<b>$1</b>");
+        const q = base(this, { instruction: "Remplis le texte.", prompt, answerShown: shown, key: `${id}:${i}`, itemLabel: t.replace(/\{([^}|]+)[^}]*\}/g, "$1"), tag });
+        if (level === "hard" || (level === "normal" && Math.random() < 0.4 && !Vakken.vast))
+          return Object.assign(q, { mode: "fields", fields: B.map((b, k) => ({ label: `(${k + 1})`, short: b[0].length < 12 })), right: B.map((b) => b[0]),
+            chk: (g) => { const rs = B.map((b, k) => checkText(g[k], b)); if (rs.every((r) => r.status === "correct")) return { status: "correct" }; if (rs.every((r) => r.status !== "wrong")) return { status: "accent", tag: "accent" }; return { status: "wrong", note: `Fout bij ${rs.map((r, k) => (r.status === "wrong" ? `(${k + 1})` : "")).filter(Boolean).join(", ")}.` }; } });
+        const opts = uniq([...B.map((b) => b[0]), ...shuffle(POOL).slice(0, level === "easy" ? 2 : 4)]);
+        return Object.assign(q, { mode: "pick", picks: B.map((b, k) => ({ label: `(${k + 1})`, opts: shuffle(opts).map((o) => ({ v: o, html: esc(o) })) })),
+          chk: (g) => { const bad = B.map((b, k) => (b.includes(g[k]) ? null : k + 1)).filter(Boolean); return !bad.length ? { status: "correct" } : { status: "wrong", note: `Fout bij ${bad.map((b) => `(${b})`).join(", ")}.` }; } });
+      },
+    });
+  }
+  qaUnit("x_l13", "XA", "KT leçons 1-3: périodes, questions historiques, domaines", "KT 1", X.L13, "examen");
+  qaUnit("x_l4", "XA", "KT leçon 4: la carte et la péninsule", "KT 4", X.L4, "examen");
+  multiUnit("x_l4m", "XA", "KT leçon 4: produits typiques pour la Grèce", "KT 4", X.L4_MULTI, "examen");
+  unit({
+    id: "x_grille", group: "XA", label: "KT leçon 4: le bassin occidental et oriental (grille)", page: "KT 4", tag: "examen", rule: "Bassin occidental: peu d'îles, plat, beaucoup de plaines fertiles, plus de production. Bassin oriental: beaucoup d'îles, montagneux, peu de plaines fertiles, moins de production.",
+    items: () => X.GRILLE.map((x, i) => ({ x, i })),
+    gen(level, { x, i }) { return base(this, { mode: "mc", instruction: "Remplis la grille: choisis plus de / peu / montagneux / beaucoup / égal / moins de / plat.", prompt: esc(x.q), options: x.o.map((o) => ({ v: o, html: esc(o) })), answer: x.a, answerShown: esc(x.a), key: `x_grille:${i}`, itemLabel: `${x.q}: ${x.a}`, tag: "examen" }); },
+  });
+  trousUnit("x_l5", "XB", "KT leçon 5: l'arrivée des Grecs (texte à trous)", "KT 5", X.L5, "examen");
+  trousUnit("x_l6", "XB", "KT leçon 6: le monde grec (texte à trous)", "KT 6", X.L6, "examen");
+  qaUnit("x_l7", "XC", "KT leçon 7: les Jeux Olympiques (réponds en français)", "KT 7", X.L7, "examen");
+  multiUnit("x_l7m", "XC", "KT leçon 7: le pentathlon et les bâtiments d'Olympie", "KT 7", X.L7_MULTI, "examen");
+  unit({
+    id: "x_combi", group: "XC", label: "KT leçon 7: fais la bonne combinaison", page: "KT 7", tag: "examen", rule: "Kallipateira = de enige vrouw · Hérodote = schreef de verhalen op · Théodose = christelijke keizer · Zeus = stichtte de JO · Héraclès = zoon van Zeus · Iphitos = koning van de Peloponnesos · Pythie = priesteres in Delphi · pugilat = boksen · Homère = blinde schrijver van de Ilias · pancrace = gevaarlijke sport.",
+    items: () => X.COMBI.map((x, i) => ({ x, i })),
+    gen(level, { x: [nm, d], i }) {
+      if (!Vakken.vast && Math.random() < 0.4) { const q = base(this, { instruction: "Fais la bonne combinaison: qui ou quoi ?", prompt: esc(d), answerShown: esc(nm), key: `x_combi:${i}`, itemLabel: `${nm} = ${d}`, tag: "examen" }); return mc(q, nm, X.COMBI.map((y) => y[0]), level); }
+      const q = base(this, { instruction: "Fais la bonne combinaison.", prompt: `<b>${esc(nm)}</b>`, answerShown: esc(d), key: `x_combi:${i}`, itemLabel: `${nm} = ${d}`, tag: "examen" });
+      return mc(q, d, X.COMBI.map((y) => y[1]), level);
+    },
+  });
+  unit({
+    id: "x_kahoot", group: "XK", label: "Kahoots (le bassin, le monde grec, les JO, leçons 1-7)", page: "kahoot", tag: "examen", rule: "Lees alle vier de antwoorden goed: de kahoots spelen met kleine schrijffouten (Méditerranée, presqu'île …).",
+    items: () => X.KAHOOT.map((x, i) => ({ x, i })),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: `<small>${esc(X.KAHOOT_TITELS[x.k])}</small>`, prompt: esc(x.q), options: x.o.map((o) => ({ v: o, html: esc(o) })), answer: x.o[x.a], answerShown: esc(x.o[x.a]), key: `x_kahoot:${i}`, itemLabel: `${x.q} → ${x.o[x.a]}`, tag: "examen" });
+    },
+  });
+  qaUnit("x_mino", "XD", "Devoir BD: la terrible légende du Minotaure", "devoir", X.MINOTAURE, "examen");
+  qaUnit("x_patros", "XD", "Devoir BD: les Jeux Olympiques (Patros)", "devoir", X.PATROS, "examen");
+  multiUnit("x_patrosm", "XD", "Devoir BD: les 5 disciplines du pentathlon", "devoir", X.PATROS_MULTI, "examen");
+  qaUnit("x_rom", "XR", "Het verhaal van Vlaanderen: de Romeinen komen (in het Nederlands)", "taak", X.ROMEINEN, "examen", true);
+
   // ============================================================
   // TOETS
   // ============================================================
@@ -238,7 +318,7 @@
   // ============================================================
   // KAARTEN (studiemodule) – zelfde sleutels als de toetsvragen
   // ============================================================
-  const KAART_UNITS = ["vocab", "cm", "tableau", "chrono", "geo", "defs", "jovocab", "olynum", "olyfn", "josport", "joquest", "jochrono"];
+  const KAART_UNITS = ["vocab", "cm", "tableau", "chrono", "geo", "defs", "jovocab", "olynum", "olyfn", "josport", "joquest", "jochrono", "x_l13", "x_l4", "x_l7", "x_combi", "x_kahoot", "x_mino", "x_patros", "x_rom"];
   function kaarten(s) {
     const sel = s && Array.isArray(s.units) ? s.units : KAART_UNITS;
     const dir = (s && s.dir) || "both", dirs = dir === "both" ? ["fr-nl", "nl-fr"] : [dir];
@@ -255,6 +335,9 @@
     if (sel.includes("olyfn")) OLYMPIE.forEach((o, i) => out.push({ key: `olyfn:${i}`, unit: "olyfn", soort: "Olympie", ask: "Quel bâtiment ?", front: esc(o.f), back: esc(o.t), page: "51, 54", label: `${o.f} = ${o.t}`, lang: "fr" }));
     if (sel.includes("josport")) JO_SPORTS.forEach((x, i) => out.push({ key: `josport:${i}`, unit: "josport", soort: "Sport", ask: "Quel sport ?", front: esc(x.q), back: esc(x.a[0]), info: esc(x.s), page: "53", label: `${x.q} → ${x.a[0]}`, lang: "fr" }));
     bank("joquest", JO_QUEST, "Jeux Olympiques"); bank("jochrono", JO_CHRONO, "Chronologie JO");
+    [["x_l13", X.L13], ["x_l4", X.L4], ["x_l7", X.L7], ["x_mino", X.MINOTAURE], ["x_patros", X.PATROS], ["x_rom", X.ROMEINEN]].forEach(([id, L]) => { if (sel.includes(id)) L.forEach((x, i) => out.push({ key: `${id}:${i}`, unit: id, soort: "Examen", ask: "", front: esc(x.q), back: esc(x.a), page: "examen", label: `${x.q} → ${x.a}`, lang: id === "x_rom" ? "nl" : "fr" })); });
+    if (sel.includes("x_kahoot")) X.KAHOOT.forEach((x, i) => out.push({ key: `x_kahoot:${i}`, unit: "x_kahoot", soort: "Kahoot", ask: "", front: esc(x.q), back: esc(x.o[x.a]), page: "kahoot", label: `${x.q} → ${x.o[x.a]}`, lang: "fr" }));
+    if (sel.includes("x_combi")) X.COMBI.forEach(([nm, d], i) => out.push({ key: `x_combi:${i}`, unit: "x_combi", soort: "Combinaison", ask: "Qui ou quoi ?", front: esc(nm), back: esc(d), page: "KT 7", label: `${nm} = ${d}`, lang: "fr" }));
     if (sel.includes("defs")) DEFS.forEach((x, i) => out.push({ key: `defs:${i}`, unit: "defs", soort: "Leçon 6", ask: "Que signifie … ?", front: esc(x.t), back: esc(x.d), page: "42", label: `${x.t} = ${x.d}`, lang: "fr" }));
     return out;
   }
@@ -270,6 +353,12 @@
       { id: "JV", short: "vocabulaire JO", titel: "Les jeux Olympiques: vocabulaire (p.50-57)", p: "50-57" },
       { id: "JO", short: "Olympie + sports", titel: "Les jeux Olympiques: le sanctuaire d'Olympie et les sports (p.50-55)", p: "50-55" },
       { id: "JQ", short: "questions JO", titel: "Les jeux Olympiques: questions A–E, chronologie (p.50-57)", p: "50-57" },
+      { id: "XA", short: "examen 1-4", titel: "📝 Examen – KT leçons 1-4 (périodes, carte, bassin)", p: "KT" },
+      { id: "XB", short: "examen 5-6", titel: "📝 Examen – KT leçons 5-6 (textes à trous)", p: "KT" },
+      { id: "XC", short: "examen JO", titel: "📝 Examen – KT leçon 7 (les Jeux Olympiques)", p: "KT" },
+      { id: "XK", short: "kahoots", titel: "📝 Examen – Kahoots", p: "kahoot" },
+      { id: "XD", short: "devoirs BD", titel: "📝 Examen – Devoirs: BD Minotaure, BD Jeux Olympiques", p: "devoir" },
+      { id: "XR", short: "Romeinen", titel: "📝 Examen – Het verhaal van Vlaanderen: de Romeinen (NL)", p: "taak" },
     ],
     units: UNITS.map((u) => ({ id: u.id, group: u.group, label: u.label, page: u.page })),
     quick: [
@@ -278,6 +367,9 @@
       { label: "🏛️ Crète / Mycènes", select: (u) => u.group === "C" },
       { label: "🗺️ Cartes + dates", select: (u) => u.group === "G" || u.group === "T" },
       { label: "🏅 Jeux Olympiques", select: (u) => u.group[0] === "J" },
+      { label: "📝 Examenbundel (alle KT's, kahoots, taken)", select: (u) => u.group[0] === "X" },
+      { label: "🎮 Kahoots", select: (u) => u.group === "XK" },
+      { label: "🇳🇱 Romeinen (NL)", select: (u) => u.group === "XR" },
     ],
     settings: [
       { key: "dir", label: 'Richting <span class="muted">(vocabulaire)</span>', type: "radio", default: "both", options: [{ v: "fr-nl", label: "FR ➔ NL" }, { v: "nl-fr", label: "NL ➔ FR" }, { v: "both", label: "Beide" }] },

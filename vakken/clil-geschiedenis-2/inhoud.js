@@ -230,6 +230,7 @@
   ];
 
   const TAGS = {
+    examen: { title: "Examenbundel", short: "examen", advice: "Herhaal deze vraag uit het bundeltje met de verbetersleutel: dit is precies wat op het examen kan komen.", page: "" },
     vocab: { title: "Vocabulaire", short: "woord", advice: "Leer de woorden met lidwoord (un/une/le/la) en hun betekenis. Kijk naar het icoon of de omschrijving.", page: "39" },
     accent: { title: "Accent", short: "accent", advice: "Let op é, è, ê, ç… (orfèvre, éruption, Égée).", page: "" },
     cm: { title: "Crète of Mycènes verward", short: "Crète/Mycènes", advice: "Crète = Cnossos = palais, ouvert, labyrinthe, minotaure, -2000 à -1400. Mycènes = forteresse sur une colline, fermé, acropole, cyclopes, Troie, -1400 à -1200.", page: "40-41" },
