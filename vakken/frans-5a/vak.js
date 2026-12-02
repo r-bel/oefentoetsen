@@ -1,5 +1,5 @@
 // ============================================================
-// VAK – Frans 5de leerjaar, deel A
+// VAK – Frans 5de leerjaar, deel A en B (thema 1-6)
 // Vraagtypes, verbetering en foutanalyse. De leerstof zelf staat in inhoud.js.
 //   - woordenschat: vertalen NL↔FR (meerkeuze of typen)
 //   - grammatica: generatoren genXxx() per onderdeel (zie "units" hieronder)
@@ -363,6 +363,200 @@
     function genAimer(unit, level, c) { return conjQuestion(unit, level, "aimer", c && c.p); }
     function genER(unit, level, c) { return c ? conjQuestion(unit, level, c.v, c.p) : conjQuestion(unit, level, pick(INF_VERBS)); }
 
+    const COVERAGE_B = {};
+    // =====================================================================
+    // DEEL B: thema 4-6 + herhaling + consignes
+    // =====================================================================
+    const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    const CLOTHES = [["pantalon", "m"], ["pull", "m"], ["short", "m"], ["t-shirt", "m"], ["jean", "m"], ["chemise", "f"], ["jupe", "f"], ["robe", "f"], ["veste", "f"], ["botte", "f"], ["basket", "f"], ["chaussure", "f"]].map(([n, g]) => ({ n, g }));
+    const COL4 = [["bleu", "bleue", "blauw"], ["brun", "brune", "bruin"], ["vert", "verte", "groen"], ["jaune", "jaune", "geel"], ["rouge", "rouge", "rood"], ["rose", "rose", "roze"], ["mauve", "mauve", "paars"], ["orange", "orange", "oranje"]];
+    const adjPl = (x) => (/[sx]$/.test(x) ? x : /eau$/.test(x) ? x + "x" : x + "s");
+    const colForm = (c, g, pl) => { const b = g === "f" ? c[1] : c[0]; return pl ? (b === "orange" ? "orange" : adjPl(b)) : b; };
+    function genKleur(unit, level, c) {
+      const g = c ? c.g : pick(["m", "f"]), pl = c ? c.pl : Math.random() < 0.35;
+      const n = pick(CLOTHES.filter((x) => x.g === g)), col = pick(COL4.filter((x) => !pl || x[0] !== "orange"));
+      const form = colForm(col, g, pl), art = pl ? "des" : g === "m" ? "un" : "une", word = pl ? n.n + "s" : n.n;
+      const subj = pick(["Je porte", "Tu cherches", "Elle porte", "Nous cherchons", "Il aime"]);
+      return gq(unit, { instruction: `Vul de kleur in de juiste vorm in (${col[2]})`, prompt: `${subj} ${art} ${word} ___ .`, accepted: [form], answerShown: `${subj} ${art} ${word} ${form}.`, mode: mcOrText(level),
+        options: shuffle(uniq([col[0], col[1], adjPl(col[0]), adjPl(col[1])])) });
+    }
+    const DEM_NOUNS = [...CLOTHES.map((x) => ({ w: x.n, g: x.g })), { w: "garçon", g: "m" }, { w: "fille", g: "f" }, { w: "sport", g: "m" }, { w: "couleur", g: "f" }, { w: "ami", g: "m" }, { w: "exercice", g: "m" }, { w: "ordinateur", g: "m" }, { w: "homme", g: "m" }, { w: "enfant", g: "m" }];
+    const demOf = (n, pl) => (pl ? "ces" : n.g === "f" ? "cette" : isVowelStart(n.w) ? "cet" : "ce");
+    function genDem(unit, level, c) {
+      const want = c ? c.d : pick(["ce", "cet", "cette", "ces"]);
+      const pl = want === "ces";
+      const n = pick(DEM_NOUNS.filter((x) => pl || demOf(x, false) === want));
+      const word = pl ? n.w + "s" : n.w;
+      const start = CLOTHES.some((x) => x.n === n.w) ? pick(["J'aime", "Tu cherches", "Regarde", "Je n'aime pas", "Elle porte"]) : pick(["J'aime", "Regarde", "Je n'aime pas", "Tu cherches"]);
+      return gq(unit, { instruction: "Vul in: ce, cet, cette of ces", prompt: `${start} ___ ${word}.`, accepted: [want], answerShown: `${start} ${want} ${word}.`, mode: mcOrText(level, true), options: ["ce", "cet", "cette", "ces"] });
+    }
+    const AVOIR = { je: "ai", tu: "as", il: "a", elle: "a", nous: "avons", vous: "avez", ils: "ont", elles: "ont" };
+    const ALLER = { je: "vais", tu: "vas", il: "va", elle: "va", nous: "allons", vous: "allez", ils: "vont", elles: "vont" };
+    function irrQuestion(unit, level, c, TAB, verb, ctxs) {
+      let subj, p;
+      if (c) { p = c.p; subj = p; } else if (Math.random() < 0.5) { p = pick(PRONS); subj = p; } else { const s = pick(subjectPool()); subj = s.s; p = s.p; }
+      const form = TAB[p], ctx = pick(ctxs);
+      const lead = subj === "je" && isVowelStart(form) ? "J'" : cap1(subj) + " ";
+      return gq(unit, { instruction: `Vul de juiste vorm van ${verb} in`, prompt: `${lead}___ ${ctx}.`, accepted: [form], answerShown: `${lead}${form} ${ctx}.`, mode: mcOrText(level), options: uniq(Object.values(TAB)), verbForm: true });
+    }
+    const genAvoir = (unit, level, c) => irrQuestion(unit, level, c, AVOIR, "avoir", ["des baskets", "un pull rouge", "onze ans", "des amis", "un GSM", "les cheveux noirs", "une veste brune"]);
+    const genAller = (unit, level, c) => irrQuestion(unit, level, c, ALLER, "aller", ["à l'école", "au cinéma", "à pied", "en bus", "à Bruxelles", "tout droit", "à vélo"]);
+    const ETRE_AVOIR = [["Je ___ Aline.", "suis"], ["J'___ 10 ans.", "ai"], ["Tu ___ de Bruxelles?", "es"], ["Tu ___ des bottes?", "as"], ["Les bottes ___ vertes?", "sont"], ["Nous ___ de Louvain.", "sommes"],
+      ["Vous ___ une télévision?", "avez"], ["Nous ___ aussi deux radios.", "avons"], ["Ces radios ___ brunes?", "sont"], ["Ils ___ des cahiers.", "ont"], ["Mil ___ un cahier jaune.", "a"], ["La veste ___ verte.", "est"], ["Vous ___ d'Anvers aussi?", "êtes"], ["Il y ___ deux enfants.", "a"]];
+    const EA_ALL = ["suis", "es", "est", "sommes", "êtes", "sont", "ai", "as", "a", "avons", "avez", "ont"];
+    function genEtreAvoir(unit, level, c) {
+      const [z, a] = c ? ETRE_AVOIR[c.i] : pick(ETRE_AVOIR);
+      const twin = { suis: "ai", es: "as", est: "a", sommes: "avons", êtes: "avez", sont: "ont" }, inv = Object.fromEntries(Object.entries(twin).map(([k, v]) => [v, k]));
+      return gq(unit, { instruction: "être of avoir? Vul de juiste vorm in", prompt: z, accepted: [a], answerShown: z.replace("___", a).replace("'" + " ", "'"), mode: mcOrText(level), options: shuffle(uniq([a, twin[a] || inv[a], ...shuffle(EA_ALL.filter((x) => x !== a)).slice(0, 2)])), verbForm: true });
+    }
+    const ER4 = ["porter", "chercher"], ER6 = ["montrer", "aider", "arriver", "continuer"];
+    const genEr4 = (unit, level, c) => (c ? conjQuestion(unit, level, c.v, c.p) : conjQuestion(unit, level, pick(ER4)));
+    const genEr6 = (unit, level, c) => (c ? conjQuestion(unit, level, c.v, c.p) : conjQuestion(unit, level, pick(ER6)));
+
+    // ---- thema 5: bijvoeglijke naamwoorden ----
+    const ADJ = [
+      { m: "petit", f: "petite", nl: "klein", v: 1 }, { m: "grand", f: "grande", nl: "groot", v: 1 }, { m: "joli", f: "jolie", nl: "mooi", v: 1 }, { m: "beau", f: "belle", nl: "mooi", v: 1, x: 1 },
+      { m: "jeune", f: "jeune", nl: "jong", v: 1 }, { m: "vieux", f: "vieille", nl: "oud", v: 1, x: 1 }, { m: "nouveau", f: "nouvelle", nl: "nieuw", v: 1, x: 1 },
+      { m: "noir", f: "noire", nl: "zwart" }, { m: "blanc", f: "blanche", nl: "wit", x: 1 }, { m: "long", f: "longue", nl: "lang", x: 1 }, { m: "court", f: "courte", nl: "kort" },
+      { m: "fort", f: "forte", nl: "sterk" }, { m: "blond", f: "blonde", nl: "blond" }, { m: "gris", f: "grise", nl: "grijs" }, { m: "roux", f: "rousse", nl: "ros", x: 1 },
+    ];
+    const N5 = { m: ["garçon", "pantalon", "pull", "livre", "monsieur", "bébé", "chat", "short", "t-shirt"], f: ["fille", "femme", "dame", "robe", "jupe", "chemise", "veste", "photo", "personne"] };
+    const N5PL = { garçon: "garçons", pantalon: "pantalons", pull: "pulls", livre: "livres", monsieur: "messieurs", bébé: "bébés", chat: "chats", short: "shorts", "t-shirt": "t-shirts", fille: "filles", femme: "femmes", dame: "dames", robe: "robes", jupe: "jupes", chemise: "chemises", veste: "vestes", photo: "photos", personne: "personnes" };
+    const PERS5 = /garçon|fille|femme|dame|monsieur|bébé|personne/;
+    const fits = (a, n) => (/^(blond|roux)$/.test(a.m) ? PERS5.test(n) || n === "chat" : /^(noir|blanc|gris|court|long)$/.test(a.m) ? !PERS5.test(n) : true);
+    const wrongFem = (a) => uniq([a.f, a.m, a.m + "e", a.m.replace(/x$/, "se"), a.m + "le"]).filter((x) => x !== a.f).slice(0, 3);
+    function genFem(unit, level, c) {
+      const a = c ? ADJ.find((x) => x.m === c.a) : pick(ADJ);
+      const n = pick(N5.f.filter((w) => fits(a, w)));
+      const prompt = a.v ? `une ___ ${n} (${a.m})` : `une ${n} ___ (${a.m})`;
+      return gq(unit, { instruction: "Zet het bijvoeglijk naamwoord in de vrouwelijke vorm", prompt, accepted: [a.f], answerShown: a.v ? `une ${a.f} ${n}` : `une ${n} ${a.f}`, mode: mcOrText(level), options: shuffle([a.f, ...wrongFem(a)]) });
+    }
+    function genAdjPl(unit, level, c) {
+      const a = c ? ADJ.find((x) => x.m === c.a) : pick(ADJ);
+      const g = c ? c.g : pick(["m", "f"]);
+      const n = pick(N5[g].filter((w) => fits(a, w) && w !== "monsieur"));
+      const form = adjPl(g === "f" ? a.f : a.m), pl = N5PL[n];
+      const prompt = a.v ? `de ___ ${pl} (${g === "f" ? a.f : a.m})` : `des ${pl} ___ (${g === "f" ? a.f : a.m})`;
+      const wr = uniq([form, (g === "f" ? a.f : a.m) + "s", g === "f" ? a.f : a.m, (g === "f" ? a.f : a.m) + "x"]).filter((x) => x !== form);
+      return gq(unit, { instruction: "Zet het bijvoeglijk naamwoord in het meervoud", prompt, accepted: [form], answerShown: a.v ? `de ${form} ${pl}` : `des ${pl} ${form}`, mode: mcOrText(level), options: shuffle([form, ...wr.slice(0, 3)]) });
+    }
+    function genPlace(unit, level, c) {
+      const a = c ? ADJ.find((x) => x.m === c.a) : pick(ADJ);
+      const pl = c ? !!c.pl : Math.random() < 0.4;
+      const g = pick(["m", "f"]);
+      const n = pick(N5[g].filter((w) => fits(a, w) && w !== "monsieur" && !(isVowelStart(w) && a.v)));
+      const adj = g === "f" ? a.f : a.m, adjP = adjPl(adj), noun = pl ? N5PL[n] : n, art = pl ? "des" : g === "f" ? "une" : "un";
+      const right = pl ? (a.v ? `de ${adjP} ${noun}` : `des ${noun} ${adjP}`) : a.v ? `${art} ${adj} ${noun}` : `${art} ${noun} ${adj}`;
+      const opts = pl ? [`de ${adjP} ${noun}`, `des ${adjP} ${noun}`, `des ${noun} ${adjP}`, `de ${noun} ${adjP}`] : [`${art} ${adj} ${noun}`, `${art} ${noun} ${adj}`];
+      return gq(unit, { instruction: "Schrijf in de juiste volgorde (let op de plaats van het bijvoeglijk naamwoord" + (pl ? " en op de/des" : "") + ")", prompt: `${pl ? "des" : art} ${noun} / ${pl ? adjP : adj}`, accepted: [right], answerShown: right, mode: mcOrText(level, true), options: shuffle(uniq(opts)) });
+    }
+    const NEG_PAS = [["Tu as les cheveux noirs?", "Non, je n'ai pas les cheveux noirs."], ["Vous aimez la musique?", "Non, nous n'aimons pas la musique."], ["Sophie montre cette photo?", "Non, elle ne montre pas cette photo."],
+      ["Madame, vous êtes jeune?", "Non, je ne suis pas jeune."], ["Nous sommes petits?", "Non, vous n'êtes pas petits."], ["Anouar a les cheveux blonds?", "Non, il n'a pas les cheveux blonds."],
+      ["Vous montrez les chats roux?", "Non, nous ne montrons pas les chats roux."], ["Tu es au cinéma?", "Non, je ne suis pas au cinéma."], ["La dame regarde la télé?", "Non, elle ne regarde pas la télé."], ["Tu aimes chanter?", "Non, je n'aime pas chanter."]];
+    const NEG_PLUS = [["Zizou aime les vêtements noirs? (niet meer)", "Non, il n'aime plus les vêtements noirs."], ["Céline porte ce short blanc? (niet meer)", "Non, elle ne porte plus ce short blanc."],
+      ["Tu vas à l'école en tram? (niet meer)", "Non, je ne vais plus en tram."], ["Vous allez à Ostende en bus? (niet meer)", "Non, nous n'allons plus en bus."],
+      ["Tu aimes cette chanson? (niet meer)", "Non, je n'aime plus cette chanson."], ["Vous arrivez près de l'école? (niet)", "Non, nous n'arrivons pas près de l'école."]];
+    function negQuestion(unit, level, LIST, c) {
+      const [qz, a] = c ? LIST[c.i] : pick(LIST);
+      const m = /^Non, (\S+) (ne |n')(\S+) (pas|plus) (.*)$/.exec(a);
+      const wr = m ? [`Non, ${m[1]} ${m[3]} ${m[4]} ${m[5]}`, `Non, ${m[1]} ne ${m[4]} ${m[3]} ${m[5]}`, `Non, ${m[1]} ${m[2]}${m[3]} ${m[5].replace(/\.$/, "")} ${m[4]}.`] : [];
+      return gq(unit, { instruction: "Antwoord ontkennend (ne … pas / ne … plus)", prompt: qz, accepted: [a], answerShown: a, mode: mcOrText(level), options: shuffle([a, ...wr]) });
+    }
+    const genNePas = (unit, level, c) => negQuestion(unit, level, NEG_PAS, c);
+    const genNePlus = (unit, level, c) => negQuestion(unit, level, NEG_PLUS, c);
+
+    // ---- thema 6 ----
+    const VERVOER = [["bus", "en"], ["tram", "en"], ["voiture", "en"], ["vélo", "à"], ["pied", "à"]];
+    function genEnA(unit, level, c) {
+      const [v, a] = c ? VERVOER[c.i] : pick(VERVOER);
+      const s = pick(["Je vais à l'école", "Tu vas au cinéma", "Nous allons à Anvers", "Simon va à l'école", "Vous allez au musée"]);
+      return gq(unit, { instruction: "en of à?", prompt: `${s} ___ ${v}.`, accepted: [a], answerShown: `${s} ${a} ${v}.`, mode: "mc", options: ["en", "à"] });
+    }
+    const IMP = [["regarder", "le tableau"], ["chercher", "un stylo"], ["chanter", "cette chanson"], ["danser", "avec une amie"], ["écouter", "la musique"], ["jouer", "avec ce ballon"], ["porter", "une veste"], ["aider", "le prof"], ["continuer", "tout droit"], ["montrer", "la photo"], ["aller", "à droite"], ["téléphoner", "à un ami"]];
+    const impForm = (v, who) => (v === "aller" ? (who === "tu" ? "va" : "allez") : erForm(v, who === "tu" ? "je" : "vous"));
+    const negImp = (f) => (isVowelStart(f) ? `N'${f} pas` : `Ne ${f} pas`);
+    const WHO = { tu: "aan één vriend(in)", plus: "aan meerdere personen", inc: "aan een onbekende volwassene" };
+    function genImp(unit, level, c) {
+      const [v, obj] = c ? IMP[c.i] : pick(IMP);
+      const who = c ? c.who : pick(["tu", "plus", "inc"]), neg = c ? !!c.neg : Math.random() < 0.35;
+      const f = impForm(v, who === "tu" ? "tu" : "vous"), other = impForm(v, who === "tu" ? "vous" : "tu");
+      const mk = (x) => (neg ? negImp(x) : cap1(x)) + " " + obj + "!";
+      const right = mk(f);
+      const wr = [mk(other), (who === "tu" ? "Tu " + (v === "aller" ? "vas" : erForm(v, "tu")) : "Vous " + (v === "aller" ? "allez" : erForm(v, "vous"))) + " " + obj + "!", neg ? `Ne pas ${f} ${obj}!` : `${cap1(v)} ${obj}!`];
+      return gq(unit, { instruction: `Geef een bevel ${WHO[who]}${neg ? " (ontkennend)" : ""}`, prompt: `${v} ${obj}`, accepted: [right], answerShown: right, mode: mcOrText(level), options: shuffle(uniq([right, ...wr])), verbForm: true });
+    }
+    const DU_N = [["carrefour", "du"], ["rondpoint", "du"], ["cinéma", "du"], ["tram", "du"], ["garçon", "du"], ["place", "de la"], ["rue", "de la"], ["fille", "de la"], ["radio", "de la"], ["école", "de l'"], ["enfant", "de l'"], ["ami", "de l'"], ["feux", "des"], ["élèves", "des"], ["enfants", "des"], ["garçons", "des"]];
+    const DU_T = ["Le cinéma est près ___", "C'est à côté ___", "Je suis loin ___", "C'est à droite ___", "Tu arrives près ___"];
+    const DU_T2 = ["Ce sont les vélos ___", "C'est le livre ___", "Je n'aime pas la couleur ___"];
+    function genDu(unit, level, c) {
+      const ans = c ? c.a : pick(["du", "de la", "de l'", "des"]);
+      const [n] = pick(DU_N.filter((x) => x[1] === ans));
+      const t = /garçon|fille|enfant|ami|élèves/.test(n) ? pick(DU_T2) : pick(DU_T);
+      return gq(unit, { instruction: "Vul in: du, de la, de l' of des", prompt: `${t} ${n}.`, accepted: [ans, ans.replace("'", "")], answerShown: `${t.replace(" ___", "")} ${ans}${ans.endsWith("'") ? "" : " "}${n}.`, mode: mcOrText(level, true), options: ["du", "de la", "de l'", "des"] });
+    }
+
+    // ---- units deel B ----
+    const m4 = M.M4, m5 = M.M5, m6 = M.M6;
+    if (m4) {
+      addVocab("M4", "m4-nw", "Kleding (zelfstandige naamwoorden)", m4.woordenschat.filter((w) => w.soort === "nw"));
+      addVocab("M4", "m4-kleur", "Kleuren", m4.woordenschat.filter((w) => w.soort === "bn"));
+      addVocab("M4", "m4-andere", "Werkwoorden en andere woorden (avoir, porter, aussi …)", m4.woordenschat.filter((w) => w.soort === "ww" || w.soort === "ander"));
+      addVocab("M4", "m4-zinnen", "Klaar om te spreken (zinnen)", m4.zinnen, { sentence: true });
+      addGram("M4", "g-kleur", "Bijvoeglijk naamwoord: kleur aanpassen (+e, +s)", genKleur, rule("M4", "adjectif"));
+      addGram("M4", "g-dem", "ce, cet, cette, ces", genDem, rule("M4", "demonstratif"));
+      addGram("M4", "g-avoir", "Vervoeging avoir", genAvoir, rule("M4", "avoir"));
+      addGram("M4", "g-etreavoir", "être of avoir?", genEtreAvoir, { p: "B10", regel: "être: suis, es, est, sommes, êtes, sont · avoir: ai, as, a, avons, avez, ont. Leeftijd met avoir: j'ai 10 ans." });
+      addGram("M4", "g-er4", "Vervoeging porter en chercher", genEr4, rule("M4", "er4"));
+    }
+    if (m5) {
+      addVocab("M5", "m5-nw", "Personen en uiterlijk (zelfstandige naamwoorden)", m5.woordenschat.filter((w) => w.soort === "nw"));
+      addVocab("M5", "m5-bn", "Bijvoeglijke naamwoorden (beau, vieux, roux …)", m5.woordenschat.filter((w) => w.soort === "bn"));
+      addVocab("M5", "m5-andere", "montrer, ne … pas", m5.woordenschat.filter((w) => w.soort === "ww" || w.soort === "ander"));
+      addVocab("M5", "m5-zinnen", "Klaar om te spreken (zinnen)", m5.zinnen, { sentence: true });
+      addVocab("M5", "m5-extra", "Extra: woorden uit de leestekst (B14)", m5.extra_woordenschat.woorden, { page: "B14", defaultOn: false });
+      addGram("M5", "g-fem", "Vrouwelijk bijvoeglijk naamwoord (+ uitzonderingen)", genFem, rule("M5", "feminin"));
+      addGram("M5", "g-adjpl", "Meervoud bijvoeglijk naamwoord", genAdjPl, rule("M5", "pluriel-adj"));
+      addGram("M5", "g-place", "Plaats van het bijvoeglijk naamwoord (en de/des)", genPlace, rule("M5", "place-adj"));
+      addGram("M5", "g-nepas", "Ontkennend antwoorden met ne … pas", genNePas, rule("M5", "ne-pas"));
+    }
+    if (m6) {
+      addVocab("M6", "m6-nw", "Verkeer en de weg (zelfstandige naamwoorden)", m6.woordenschat.filter((w) => w.soort === "nw"));
+      addVocab("M6", "m6-weg", "Richting en plaats (à droite, près de …)", m6.woordenschat.filter((w) => w.soort === "ander" || w.soort === "bn"));
+      addVocab("M6", "m6-ww", "Werkwoorden (aller, aider, arriver, continuer)", m6.woordenschat.filter((w) => w.soort === "ww"));
+      addVocab("M6", "m6-rang", "Rangtelwoorden (premier … dernier)", m6.woordenschat.filter((w) => w.soort === "rang"));
+      addVocab("M6", "m6-zinnen", "Klaar om te spreken (de weg vragen)", m6.zinnen, { sentence: true });
+      addVocab("M6", "m6-extra", "Extra: woorden uit de leestekst (B26)", m6.extra_woordenschat.woorden, { page: "B26", defaultOn: false });
+      addGram("M6", "g-aller", "Vervoeging aller", genAller, rule("M6", "aller"));
+      addGram("M6", "g-ena", "en of à bij vervoersmiddelen", genEnA, rule("M6", "en-a"));
+      addGram("M6", "g-imp", "De bevelvorm", genImp, rule("M6", "imperatif"));
+      addGram("M6", "g-du", "du, de la, de l', des", genDu, rule("M6", "du"));
+      addGram("M6", "g-neplus", "ne … plus (en ne … pas)", genNePlus, rule("M6", "ne-plus"));
+      addGram("M6", "g-er6", "Vervoeging montrer, aider, arriver, continuer", genEr6, { p: "B32", regel: "Stam + uitgang: j'aide, tu aides, il aide, nous aidons, vous aidez, ils aident. je wordt j' voor een klinker." });
+    }
+    if (M.DB) {
+      addVocab("DB", "db-zinnen", "Révision: zinnen vertalen (B41-42)", M.DB.zinnen, { sentence: true });
+      addVocab("DB", "db-kunst", "Faits divers: schilderijen en schilders (B38)", M.DB.faits_divers.schilders.map((x) => ({ ...x, p: "B38" })), { page: "B38", defaultOn: false });
+    }
+    if (M.CO) addVocab("CO", "co-consignes", "Opdrachten in het Frans (Complétez, Barrez …)", M.CO.woordenschat);
+
+    Object.assign(COVERAGE_B, {
+      "g-kleur": () => [{ g: "m" }, { g: "f" }, { g: "m", pl: true }, { g: "f", pl: true }, { g: "f" }, { g: "m", pl: true }],
+      "g-dem": () => ["ce", "ce", "cet", "cet", "cette", "cette", "ces", "ces"].map((d) => ({ d })),
+      "g-avoir": () => PRONS.map((p) => ({ p })),
+      "g-etreavoir": () => ETRE_AVOIR.map((_, i) => ({ i })),
+      "g-er4": () => ER4.flatMap((v, i) => PRONS.filter((_, k) => k % 2 === i).map((p) => ({ v, p }))),
+      "g-fem": () => ADJ.map((a) => ({ a: a.m })),
+      "g-adjpl": () => [["gris", "m"], ["vieux", "m"], ["beau", "m"], ["nouveau", "m"], ["roux", "m"], ["noir", "f"], ["blanc", "f"], ["petit", "f"], ["grand", "m"], ["fort", "f"]].map(([a, g]) => ({ a, g })),
+      "g-place": () => [["nouveau"], ["jeune"], ["fort"], ["bleu"], ["vieux"], ["grand", 1], ["noir", 1], ["petit", 1], ["blanc", 1], ["roux", 1]].map(([a, pl]) => ({ a: ADJ.some((x) => x.m === a) ? a : "noir", pl })),
+      "g-nepas": () => NEG_PAS.map((_, i) => ({ i })),
+      "g-aller": () => PRONS.map((p) => ({ p })),
+      "g-ena": () => VERVOER.map((_, i) => ({ i })),
+      "g-imp": () => IMP.map((_, i) => ({ i, who: ["tu", "plus", "inc"][i % 3], neg: i % 4 === 3 })),
+      "g-du": () => ["du", "du", "de la", "de la", "de l'", "de l'", "des", "des"].map((a) => ({ a })),
+      "g-neplus": () => NEG_PLUS.map((_, i) => ({ i })),
+      "g-er6": () => ER6.flatMap((v, i) => [{ v, p: PRONS[(2 * i) % 8] }, { v, p: PRONS[(2 * i + 1) % 8] }]),
+    });
+
     // ---------- volledige dekking per grammatica-onderdeel (eindtoets) ----------
     const COVERAGE = {
       "g-pronoms": () => [...PRONS.map((pron) => ({ pron })), ...subjectPool().map((_, subj) => ({ subj }))],
@@ -382,6 +576,7 @@
       "g-aimer": () => PRONS.map((p) => ({ p })),
       "g-er": () => INF_VERBS.flatMap((v, i) => [{ v, p: PRONS[(2 * i) % 8] }, { v, p: PRONS[(2 * i + 1) % 8] }]),
     };
+    Object.assign(COVERAGE, COVERAGE_B);
     units.forEach((u) => { if (u.kind === "gram") u.cases = COVERAGE[u.id]; });
 
     // ---------- toets samenstellen ----------
@@ -577,7 +772,7 @@
 
   Vakken.register({
     id: "frans-5a", vak: "Frans", icon: "🇫🇷", theme: "rose",
-    titel: "Deel A – thema 1-3 + herhaling", klas: "5de leerjaar", bron: course.cursus.replace(/\s*\(.*\)$/, ""),
+    titel: "Deel A en B – thema 1-6 + herhaling", klas: "5de leerjaar", bron: course.cursus.replace(/\s*\(.*\)$/, ""),
     groups: GROUPS,
     units: eng.units.map((u) => ({ id: u.id, group: u.mission, label: u.label, page: u.page, kind: u.kind, defaultOn: u.defaultOn })),
     kinds: { vocab: "Woordenschat", gram: "Grammatica" },
@@ -585,6 +780,12 @@
       { label: "Alles", select: (u) => u.defaultOn !== false },
       { label: "📚 Enkel woordenschat", select: (u) => u.kind === "vocab" && u.defaultOn !== false },
       { label: "🧩 Enkel grammatica", select: (u) => u.kind === "gram" && u.defaultOn !== false },
+      { label: "📘 Deel A (thema 1-3)", select: (u) => ["M1", "M2", "M3", "DA"].includes(u.group) && u.defaultOn !== false },
+      { label: "📗 Deel B (thema 4-6)", select: (u) => ["M4", "M5", "M6", "DB"].includes(u.group) && u.defaultOn !== false },
+      { label: "👕 Thema 4", select: (u) => u.group === "M4" && u.defaultOn !== false },
+      { label: "🙋 Thema 5", select: (u) => u.group === "M5" && u.defaultOn !== false },
+      { label: "🚦 Thema 6", select: (u) => u.group === "M6" && u.defaultOn !== false },
+      { label: "🗣️ Consignes", select: (u) => u.group === "CO" },
     ],
     settings: [
       { key: "dir", label: 'Richting <span class="muted">(woordenschat)</span>', type: "radio", default: "both",

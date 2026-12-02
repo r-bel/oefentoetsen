@@ -1,13 +1,13 @@
 // ============================================================
-// INHOUD – Frans 5de leerjaar, deel A (thema 1-3 + herhaling)
+// INHOUD – Frans 5de leerjaar, deel A en B (thema 1-6 + herhaling + consignes)
 // Dit is de leerstof die de app gebruikt. Bijsturen = hier aanpassen:
 //   woorden toevoegen/verbeteren, hints (hint_nl / hint_fr), paginanummers (p),
 //   zinnen, getallen, steden, grammaticaregels (regel).
 // Formaat: gewoon JSON binnen Vakken.setInhoud(...). Let op komma's en aanhalingstekens.
 // ============================================================
 Vakken.setInhoud("frans-5a", {
-  "cursus": "Frans 5de leerjaar - Deel A",
-  "bron": "Foto's 261107, pagina's 3-43",
+  "cursus": "Frans 5de leerjaar - Deel A en B",
+  "bron": "Foto's 261107 (cahier A p.3-43) + correctiesleutels cahier A en B",
   "volledigheid": {
     "aanwezig": "3, 4-43 (21 foto's: p.3 apart, daarna telkens een dubbele pagina)",
     "ontbreekt": [
@@ -1156,6 +1156,1166 @@ Vakken.setInhoud("frans-5a", {
         "kalender: dag + werkwoordsvorm",
         "le/la/l'/les",
         "à la/à l'/au/aux"
+      ]
+    },
+    {
+      "id": "M4",
+      "titel": "Qu'est-ce que tu portes?",
+      "paginas": "B 2-13",
+      "woordenschat": [
+        {
+          "fr": "un garçon",
+          "nl": "een jongen",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "un jean",
+          "nl": "een jeans",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "un pantalon",
+          "nl": "een broek",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "un pull",
+          "nl": "een trui",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "un short",
+          "nl": "een short",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "un t-shirt",
+          "nl": "een T-shirt",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "un vêtement",
+          "nl": "een kledingstuk",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B3"
+        },
+        {
+          "fr": "des vêtements",
+          "nl": "kleding / kleren",
+          "soort": "nw",
+          "geslacht": "mv",
+          "p": "B3"
+        },
+        {
+          "fr": "une veste",
+          "nl": "een jasje / een vest",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une basket",
+          "nl": "een sneaker",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une botte",
+          "nl": "een laars",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une chaussure",
+          "nl": "een schoen",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une chemise",
+          "nl": "een hemd",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une couleur",
+          "nl": "een kleur",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une fille",
+          "nl": "een meisje",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une jupe",
+          "nl": "een rok",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "une robe",
+          "nl": "een jurk",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B3"
+        },
+        {
+          "fr": "avoir",
+          "nl": "hebben",
+          "soort": "ww",
+          "p": "B3"
+        },
+        {
+          "fr": "chercher",
+          "nl": "zoeken",
+          "soort": "ww",
+          "p": "B3"
+        },
+        {
+          "fr": "porter",
+          "nl": "dragen",
+          "soort": "ww",
+          "p": "B3"
+        },
+        {
+          "fr": "aussi",
+          "nl": "ook",
+          "soort": "ander",
+          "p": "B3"
+        },
+        {
+          "fr": "ce, cette",
+          "nl": "deze, die, dit, dat",
+          "soort": "ander",
+          "p": "B3"
+        },
+        {
+          "fr": "quelqu'un",
+          "nl": "iemand",
+          "soort": "ander",
+          "p": "B3"
+        },
+        {
+          "fr": "bleu, bleue",
+          "nl": "blauw",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "brun, brune",
+          "nl": "bruin",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "jaune",
+          "nl": "geel",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "mauve",
+          "nl": "paars",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "orange",
+          "nl": "oranje",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "rose",
+          "nl": "roze",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "rouge",
+          "nl": "rood",
+          "soort": "bn",
+          "p": "B3"
+        },
+        {
+          "fr": "vert, verte",
+          "nl": "groen",
+          "soort": "bn",
+          "p": "B3"
+        }
+      ],
+      "zinnen": [
+        {
+          "fr": "Je n'aime pas …",
+          "nl": "Ik houd niet van …",
+          "p": "B3"
+        },
+        {
+          "fr": "Qu'est-ce que tu portes?",
+          "nl": "Wat draag je?",
+          "p": "B3"
+        },
+        {
+          "fr": "J'aime cette robe brune.",
+          "nl": "Ik vind deze bruine jurk mooi.",
+          "p": "B8"
+        },
+        {
+          "fr": "Je n'aime pas ce pantalon mauve.",
+          "nl": "Ik vind die paarse broek niet mooi.",
+          "p": "B8"
+        }
+      ],
+      "grammatica": [
+        {
+          "id": "adjectif",
+          "titel": "Het bijvoeglijk naamwoord",
+          "p": "B6",
+          "regel": "Het bijvoeglijk naamwoord staat meestal achter het zelfstandig naamwoord en past zich aan: vrouwelijk + e (un pantalon vert – une veste verte). Op -e verandert niet (un short jaune – une jupe jaune). Meervoud + s."
+        },
+        {
+          "id": "demonstratif",
+          "titel": "ce, cet, cette, ces",
+          "p": "B7",
+          "regel": "ce + mannelijk (ce pantalon), cet + mannelijk woord met klinker of h (cet ami), cette + vrouwelijk (cette jupe), ces + meervoud (ces bottes)."
+        },
+        {
+          "id": "avoir",
+          "titel": "Het werkwoord avoir",
+          "p": "B9",
+          "regel": "j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont. Onregelmatig: vanbuiten leren."
+        },
+        {
+          "id": "er4",
+          "titel": "porter, chercher",
+          "p": "B5",
+          "regel": "Stam + uitgang: je porte, tu portes, il porte, nous portons, vous portez, ils portent."
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "titel": "Tu es qui?",
+      "paginas": "B 14-25",
+      "woordenschat": [
+        {
+          "fr": "un enfant",
+          "nl": "een kind",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B15",
+          "hint_fr": "ook: une enfant (voor een meisje)",
+          "hint_nl": "ook: une enfant (voor een meisje)"
+        },
+        {
+          "fr": "un bébé",
+          "nl": "een baby",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B15"
+        },
+        {
+          "fr": "une dame",
+          "nl": "een mevrouw",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B15"
+        },
+        {
+          "fr": "des cheveux",
+          "nl": "haar / haren",
+          "soort": "nw",
+          "geslacht": "mv",
+          "p": "B15",
+          "hint_nl": "un cheveu = één haar",
+          "hint_fr": "un cheveu = één haar"
+        },
+        {
+          "fr": "une femme",
+          "nl": "een vrouw",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B15"
+        },
+        {
+          "fr": "des lunettes",
+          "nl": "een bril",
+          "soort": "nw",
+          "geslacht": "mv",
+          "p": "B15"
+        },
+        {
+          "fr": "un homme",
+          "nl": "een man",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B15"
+        },
+        {
+          "fr": "une personne",
+          "nl": "een persoon",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B15"
+        },
+        {
+          "fr": "un monsieur",
+          "nl": "een meneer",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B15"
+        },
+        {
+          "fr": "une photo",
+          "nl": "een foto",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B15"
+        },
+        {
+          "fr": "montrer",
+          "nl": "tonen",
+          "soort": "ww",
+          "p": "B15"
+        },
+        {
+          "fr": "ne … pas",
+          "nl": "niet, geen",
+          "soort": "ander",
+          "p": "B15"
+        },
+        {
+          "fr": "beau, belle",
+          "nl": "mooi",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "joli, jolie",
+          "nl": "mooi",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "blanc, blanche",
+          "nl": "wit",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "long, longue",
+          "nl": "lang",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "blond, blonde",
+          "nl": "blond",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "noir, noire",
+          "nl": "zwart",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "court, courte",
+          "nl": "kort",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "nouveau, nouvelle",
+          "nl": "nieuw",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "fort, forte",
+          "nl": "sterk",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "petit, petite",
+          "nl": "klein",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "grand, grande",
+          "nl": "groot",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "roux, rousse",
+          "nl": "ros",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "gris, grise",
+          "nl": "grijs",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "vieux, vieille",
+          "nl": "oud",
+          "soort": "bn",
+          "p": "B15"
+        },
+        {
+          "fr": "jeune",
+          "nl": "jong",
+          "soort": "bn",
+          "p": "B15"
+        }
+      ],
+      "zinnen": [
+        {
+          "fr": "J'ai les cheveux noirs.",
+          "nl": "Ik heb zwart haar.",
+          "p": "B15"
+        },
+        {
+          "fr": "Voilà une fille.",
+          "nl": "Daar is een meisje.",
+          "p": "B15"
+        },
+        {
+          "fr": "Il a les cheveux blonds et courts.",
+          "nl": "Hij heeft kort blond haar.",
+          "p": "B16"
+        },
+        {
+          "fr": "Elle porte des lunettes.",
+          "nl": "Zij draagt een bril.",
+          "p": "B16"
+        }
+      ],
+      "extra_woordenschat": {
+        "woorden": [
+          {
+            "fr": "la publicité",
+            "nl": "de reclame",
+            "soort": "nw",
+            "geslacht": "v",
+            "p": "B14"
+          },
+          {
+            "fr": "visiter",
+            "nl": "bezoeken",
+            "soort": "ww",
+            "p": "B14"
+          },
+          {
+            "fr": "aujourd'hui",
+            "nl": "vandaag",
+            "soort": "ander",
+            "p": "B14"
+          },
+          {
+            "fr": "un sourire",
+            "nl": "een glimlach",
+            "soort": "nw",
+            "geslacht": "m",
+            "p": "B14"
+          },
+          {
+            "fr": "la moutarde",
+            "nl": "de mosterd",
+            "soort": "nw",
+            "geslacht": "v",
+            "p": "B14"
+          },
+          {
+            "fr": "un chat",
+            "nl": "een kat",
+            "soort": "nw",
+            "geslacht": "m",
+            "p": "B14"
+          }
+        ]
+      },
+      "grammatica": [
+        {
+          "id": "feminin",
+          "titel": "Vrouwelijk bijvoeglijk naamwoord",
+          "p": "B17",
+          "regel": "Normaal: mannelijk + e (petit → petite). Uitzonderingen (vanbuiten!): beau → belle, blanc → blanche, long → longue, nouveau → nouvelle, roux → rousse, vieux → vieille. Op -e blijft gelijk (jeune)."
+        },
+        {
+          "id": "pluriel-adj",
+          "titel": "Meervoud bijvoeglijk naamwoord",
+          "p": "B18",
+          "regel": "Normaal + s (des pulls noirs). -s en -x blijven (gris, vieux, roux). -eau → -eaux (beaux, nouveaux)."
+        },
+        {
+          "id": "place-adj",
+          "titel": "Plaats van het bijvoeglijk naamwoord",
+          "p": "B18",
+          "regel": "Meestal achter het zelfstandig naamwoord. Vóór: beau, joli, grand, petit, jeune, vieux, nouveau (un beau bébé, une petite robe). Des wordt de als het bijvoeglijk naamwoord vóór staat: de jeunes enfants."
+        },
+        {
+          "id": "ne-pas",
+          "titel": "ne … pas",
+          "p": "B21",
+          "regel": "ne (n') vóór de persoonsvorm, pas erachter: Nous ne regardons pas la télé. Je n'aime pas chanter."
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "titel": "Tu vas où?",
+      "paginas": "B 26-37",
+      "woordenschat": [
+        {
+          "fr": "un (auto)bus",
+          "nl": "een bus",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "un carrefour",
+          "nl": "een kruispunt",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "un coin",
+          "nl": "een hoek",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "un feu (rouge)",
+          "nl": "een (rood) licht",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "les feux",
+          "nl": "de verkeerslichten",
+          "soort": "nw",
+          "geslacht": "mv",
+          "p": "B27"
+        },
+        {
+          "fr": "un rondpoint",
+          "nl": "een rondpunt / een rotonde",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "un tram",
+          "nl": "een tram",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "un vélo",
+          "nl": "een fiets",
+          "soort": "nw",
+          "geslacht": "m",
+          "p": "B27"
+        },
+        {
+          "fr": "une place",
+          "nl": "een plaats / een plein",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B27"
+        },
+        {
+          "fr": "une rue",
+          "nl": "een straat",
+          "soort": "nw",
+          "geslacht": "v",
+          "p": "B27"
+        },
+        {
+          "fr": "droit, droite",
+          "nl": "rechter-, rechtse",
+          "soort": "bn",
+          "p": "B27"
+        },
+        {
+          "fr": "gauche",
+          "nl": "linker-, linkse",
+          "soort": "bn",
+          "p": "B27"
+        },
+        {
+          "fr": "aider",
+          "nl": "helpen",
+          "soort": "ww",
+          "p": "B27"
+        },
+        {
+          "fr": "aller",
+          "nl": "gaan",
+          "soort": "ww",
+          "p": "B27"
+        },
+        {
+          "fr": "arriver (à)",
+          "nl": "aankomen",
+          "soort": "ww",
+          "p": "B27"
+        },
+        {
+          "fr": "continuer",
+          "nl": "verdergaan",
+          "soort": "ww",
+          "p": "B27"
+        },
+        {
+          "fr": "à côté de",
+          "nl": "naast",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "à droite",
+          "nl": "(naar) rechts",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "à gauche",
+          "nl": "(naar) links",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "dans",
+          "nl": "in",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "ici",
+          "nl": "hier",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "jusqu'à",
+          "nl": "tot",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "là",
+          "nl": "daar",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "loin de",
+          "nl": "ver van",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "ne … plus",
+          "nl": "niet … meer",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "où?",
+          "nl": "waar?",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "près de",
+          "nl": "dicht bij",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "tout droit",
+          "nl": "rechtdoor",
+          "soort": "ander",
+          "p": "B27"
+        },
+        {
+          "fr": "premier, première",
+          "nl": "eerste",
+          "soort": "rang",
+          "p": "B29"
+        },
+        {
+          "fr": "deuxième",
+          "nl": "tweede",
+          "soort": "rang",
+          "p": "B29"
+        },
+        {
+          "fr": "troisième",
+          "nl": "derde",
+          "soort": "rang",
+          "p": "B29"
+        },
+        {
+          "fr": "quatrième",
+          "nl": "vierde",
+          "soort": "rang",
+          "p": "B29"
+        },
+        {
+          "fr": "cinquième",
+          "nl": "vijfde",
+          "soort": "rang",
+          "p": "B29"
+        },
+        {
+          "fr": "dernier, dernière",
+          "nl": "laatste",
+          "soort": "rang",
+          "p": "B29"
+        }
+      ],
+      "zinnen": [
+        {
+          "fr": "C'est où?",
+          "nl": "Waar is dat?",
+          "p": "B27"
+        },
+        {
+          "fr": "De rien!",
+          "nl": "Graag gedaan!",
+          "p": "B27"
+        },
+        {
+          "fr": "Excusez-moi.",
+          "nl": "Sorry, neem me niet kwalijk.",
+          "p": "B27"
+        },
+        {
+          "fr": "Je vais à pied.",
+          "nl": "Ik ga te voet.",
+          "p": "B27"
+        },
+        {
+          "fr": "Je vais à vélo.",
+          "nl": "Ik ga met de fiets.",
+          "p": "B27"
+        },
+        {
+          "fr": "Je vais en bus.",
+          "nl": "Ik ga met de bus.",
+          "p": "B27"
+        },
+        {
+          "fr": "Je vais en tram.",
+          "nl": "Ik ga met de tram.",
+          "p": "B27"
+        },
+        {
+          "fr": "Merci!",
+          "nl": "Dankjewel!",
+          "p": "B27"
+        },
+        {
+          "fr": "Où est …?",
+          "nl": "Waar is …?",
+          "p": "B27"
+        },
+        {
+          "fr": "Prends le bus.",
+          "nl": "Neem de bus.",
+          "p": "B27"
+        },
+        {
+          "fr": "Prenez la première rue à droite.",
+          "nl": "Neem de eerste straat rechts.",
+          "p": "B27"
+        },
+        {
+          "fr": "Vous pouvez m'aider?",
+          "nl": "Kunt u me helpen?",
+          "p": "B27"
+        }
+      ],
+      "extra_woordenschat": {
+        "woorden": [
+          {
+            "fr": "traverser",
+            "nl": "oversteken",
+            "soort": "ww",
+            "p": "B26"
+          },
+          {
+            "fr": "toujours",
+            "nl": "altijd",
+            "soort": "ander",
+            "p": "B26"
+          },
+          {
+            "fr": "tout",
+            "nl": "heel",
+            "soort": "ander",
+            "p": "B26"
+          },
+          {
+            "fr": "durant",
+            "nl": "gedurende",
+            "soort": "ander",
+            "p": "B26"
+          },
+          {
+            "fr": "en effet",
+            "nl": "inderdaad",
+            "soort": "ander",
+            "p": "B26"
+          },
+          {
+            "fr": "un mois",
+            "nl": "een maand",
+            "soort": "nw",
+            "geslacht": "m",
+            "p": "B26"
+          },
+          {
+            "fr": "à la fin",
+            "nl": "aan het einde",
+            "soort": "ander",
+            "p": "B36"
+          },
+          {
+            "fr": "une voiture",
+            "nl": "een auto",
+            "soort": "nw",
+            "geslacht": "v",
+            "p": "B26"
+          }
+        ]
+      },
+      "grammatica": [
+        {
+          "id": "aller",
+          "titel": "Het werkwoord aller",
+          "p": "B30",
+          "regel": "je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont. Onregelmatig: vanbuiten leren."
+        },
+        {
+          "id": "en-a",
+          "titel": "en of à bij vervoersmiddelen",
+          "p": "B31",
+          "regel": "Kun je erin zitten of staan? → en (en bus, en tram, en voiture). Kun je erop zitten of staan? → à (à vélo, à pied)."
+        },
+        {
+          "id": "imperatif",
+          "titel": "De bevelvorm",
+          "p": "B32",
+          "regel": "Aan één persoon die je goed kent: de ik-vorm zonder je (Regarde! Ne chante pas!). Aan meerdere personen of een onbekende volwassene: de vous-vorm zonder vous (Cherchez! Ne dansez pas!). aller → Va!"
+        },
+        {
+          "id": "du",
+          "titel": "du, de la, de l', des",
+          "p": "B34",
+          "regel": "de + le = du · de + la = de la · de + l' = de l' · de + les = des (près du carrefour, à côté de la place, la classe de l'ami, les cahiers des élèves)."
+        },
+        {
+          "id": "ne-plus",
+          "titel": "ne … plus",
+          "p": "B31",
+          "regel": "ne … plus (niet meer) staat op dezelfde plaats als ne … pas: Je ne vais plus en tram."
+        }
+      ]
+    },
+    {
+      "id": "DB",
+      "titel": "Herhaling deel B",
+      "paginas": "B 38-42",
+      "inhoud": "Faits divers (kunst, mode: geen toetsstof), chanson 'Le mannequin', révision thema 4-6.",
+      "zinnen": [
+        {
+          "fr": "Prenez à gauche.",
+          "nl": "Ga naar links.",
+          "p": "B41"
+        },
+        {
+          "fr": "Continuez tout droit.",
+          "nl": "Ga rechtdoor.",
+          "p": "B41"
+        },
+        {
+          "fr": "C'est loin d'ici.",
+          "nl": "Het is ver van hier.",
+          "p": "B41"
+        },
+        {
+          "fr": "C'est près du carrefour.",
+          "nl": "Het is dicht bij het kruispunt.",
+          "p": "B41"
+        },
+        {
+          "fr": "Vous pouvez m'aider, s'il vous plait?",
+          "nl": "Kunt u mij helpen, alstublieft?",
+          "p": "B41"
+        },
+        {
+          "fr": "Prenez la deuxième rue à droite.",
+          "nl": "Neem de tweede straat rechts.",
+          "p": "B41"
+        },
+        {
+          "fr": "Porte cette jupe.",
+          "nl": "Draag deze rok. (aan een vriendin)",
+          "p": "B42"
+        },
+        {
+          "fr": "Ne porte pas ce pantalon.",
+          "nl": "Draag die broek niet. (aan een vriendin)",
+          "p": "B42"
+        },
+        {
+          "fr": "N'allez pas à gauche.",
+          "nl": "Ga niet naar links. (aan een mevrouw)",
+          "p": "B42"
+        },
+        {
+          "fr": "Cherchez les lunettes de Zoé.",
+          "nl": "Zoek de bril van Zoé. (aan kinderen)",
+          "p": "B42"
+        },
+        {
+          "fr": "Ne continuez pas.",
+          "nl": "Ga niet verder. (aan kinderen)",
+          "p": "B42"
+        }
+      ],
+      "faits_divers": {
+        "schilders": [
+          {
+            "fr": "Impression, soleil levant",
+            "nl": "Claude Monet"
+          },
+          {
+            "fr": "La classe de danse",
+            "nl": "Edgar Degas"
+          },
+          {
+            "fr": "Le déjeuner sur l'herbe",
+            "nl": "Édouard Manet"
+          },
+          {
+            "fr": "Le déjeuner des canotiers",
+            "nl": "Auguste Renoir"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CO",
+      "titel": "Opdrachten in het Frans (consignes)",
+      "paginas": "A en B, binnenkaft",
+      "woordenschat": [
+        {
+          "fr": "Ajoutez.",
+          "nl": "Voeg toe.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Barrez.",
+          "nl": "Doorstreep.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Cachez.",
+          "nl": "Dek af.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Cherchez.",
+          "nl": "Zoek.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Choisissez.",
+          "nl": "Kies.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Coloriez.",
+          "nl": "Kleur.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Combinez.",
+          "nl": "Combineer.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Complétez.",
+          "nl": "Vul aan.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Continuez.",
+          "nl": "Ga verder.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Conjuguez.",
+          "nl": "Vervoeg.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Copiez.",
+          "nl": "Kopieer.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Dessinez.",
+          "nl": "Teken.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Écoutez.",
+          "nl": "Luister.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Écrivez.",
+          "nl": "Schrijf.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Étudiez.",
+          "nl": "Studeer.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Indiquez.",
+          "nl": "Duid aan.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Jouez.",
+          "nl": "Speel.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Lisez.",
+          "nl": "Lees.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Marquez.",
+          "nl": "Duid aan.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Mettez.",
+          "nl": "Zet.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Numérotez.",
+          "nl": "Nummer.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Racontez.",
+          "nl": "Vertel.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Regardez.",
+          "nl": "Kijk.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Répétez.",
+          "nl": "Herhaal.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Répondez.",
+          "nl": "Antwoord.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Soulignez.",
+          "nl": "Onderstreep.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Travaillez à deux.",
+          "nl": "Werk per twee.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        },
+        {
+          "fr": "Traduisez.",
+          "nl": "Vertaal.",
+          "soort": "ander",
+          "p": "binnenkaft"
+        }
       ]
     }
   ],
