@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const I = Vakken.inhoud("nederlands-5");
-  const { GROUPS, PERSONEN, SUBJ, V, MODAAL, BEP, TEKSTEN, ZINNEN, VERVOLG, VERWIJS, VERWIJS_INVUL, BEGRIPPEN, TAGS } = I;
+  const { GROUPS, PERSONEN, SUBJ, V, MODAAL, BEP, TEKSTEN, ZINNEN, VERVOLG, VERWIJS, VERWIJS_INVUL, BEGRIPPEN, TAGS, WS, WS_NAAM, VERKLEIN, MEERVOUD, GENUS, SAMEN, AFLEID, TEGEN, SYNO, BN, VERWIJS_TEKST } = I;
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -205,7 +205,7 @@
       const opts = [...new Set([...T.a.map((x) => x[0]), ...T.x.slice(0, level === "easy" ? 0 : 2)])];
       const prompt = `<b>${esc(T.titel)}</b><br>` + esc(T.t).replace(/\{(\d)\}/g, (m, i) => `<b class="acc">(${+i + 1})</b>`);
       return base(this, { mode: "pick", instruction: "Zet de signaalwoorden op de juiste plaats.", prompt, itemLabel: `Signaalwoorden: ${T.titel}`,
-        picks: T.a.map((_, i) => ({ label: `(${i + 1})`, opts: shuffle(opts).map((o) => ({ v: o, html: esc(o) })) })), tag: "signaal",
+        picks: T.a.map((_, i) => ({ label: `(${i + 1})`, opts: shuffle(opts).map((o) => ({ v: o, html: esc(o) })) })), right: T.a.map((x) => x[0]), tag: "signaal",
         answerShown: T.a.map((x, i) => `(${i + 1}) ${esc(x[0])}${x.length > 1 ? ` <small>(ook: ${x.slice(1).map(esc).join(", ")})</small>` : ""}`).join(" · "),
         chk: (g) => { const bad = T.a.map((x, i) => (x.includes(g[i]) ? null : i + 1)).filter(Boolean); return !bad.length ? { status: "correct" } : { status: "wrong", tag: "signaal", note: `Fout bij ${bad.map((b) => `(${b})`).join(", ")}.` }; } });
     },
@@ -221,11 +221,11 @@
 
   // ---------- getal, stam, werkwoordsvorm ----------
   unit({
-    id: "pv_getal", cases: 2, caseNames: ["enkelvoud", "meervoud"],
-    gen(level, c = rnd(0, 1)) {
-      const z = zin({ level, p: c === 0 ? rnd(0, 2) : rnd(3, 5) });
-      const ans = c === 0 ? "enkelvoud" : "meervoud";
-      return base(this, { mode: "mc", instruction: "Staat de persoonsvorm in het enkelvoud of het meervoud?", prompt: zinHtml(z, (t) => t.r === "PV"), options: [{ v: "enkelvoud", html: "enkelvoud" }, { v: "meervoud", html: "meervoud" }], answer: ans,
+    id: "pv_getal", cases: 4, caseNames: ["persoonsvorm enkelvoud", "persoonsvorm meervoud", "onderwerp enkelvoud", "onderwerp meervoud"],
+    gen(level, c = rnd(0, 3)) {
+      const z = zin({ level, p: c % 2 === 0 ? rnd(0, 2) : rnd(3, 5) });
+      const ans = c % 2 === 0 ? "enkelvoud" : "meervoud", ow = c >= 2;
+      return base(this, { mode: "mc", instruction: `Staat ${ow ? "het <b>onderwerp</b>" : "de <b>persoonsvorm</b>"} in het enkelvoud of het meervoud?`, prompt: zinHtml(z, (t) => t.r === (ow ? "O" : "PV")), options: [{ v: "enkelvoud", html: "enkelvoud" }, { v: "meervoud", html: "meervoud" }], answer: ans,
         answerShown: `${ans} <small>(onderwerp: ${esc(z.subj)})</small>`, tag: "getal" });
     },
   });
@@ -289,6 +289,146 @@
         answerShown: `<b>${esc(X.a)}</b>: ${esc(X.t.replace("___", X.a))}`, tag: "verwijs", itemLabel: X.t });
     },
   });
+
+  // ============================================================
+  // WOORDSOORTEN, WOORDVORMING, WOORDBETEKENIS (toetswijzer)
+  // ============================================================
+  function wsTokens(t) {
+    return t.split(" ").map((w) => { const m = /^\{(\w):([^}]+)\}(.*)$/.exec(w); return m ? { w: m[2] + m[3], k: m[1] } : { w, k: null }; });
+  }
+  const WS_K = ["z", "w", "s", "v"];
+  const WS_PL = { z: "zelfstandige naamwoorden", w: "werkwoorden", s: "signaalwoorden", v: "verwijswoorden" };
+  unit({
+    id: "ws_aanduiden", cases: 4, caseNames: ["zelfstandige naamwoorden", "werkwoorden", "signaalwoorden", "verwijswoorden"],
+    gen(level, c = rnd(0, 3)) {
+      const k = WS_K[c], t = pick(WS.filter((x) => x.includes("{" + k + ":"))), toks = wsTokens(t);
+      const goed = toks.map((x, i) => (x.k === k ? String(i) : null)).filter((x) => x !== null);
+      return base(this, { mode: "multi", instruction: `Tik alle <b>${WS_PL[k]}</b> aan.`, prompt: "", multiLabel: `tik alle ${WS_PL[k]} aan`,
+        opts: toks.map((x, i) => ({ v: String(i), html: esc(x.w) })), answerSet: goed, tag: "woordsoort", itemLabel: `${WS_NAAM[k]}: ${t.replace(/\{\w:([^}]+)\}/g, "$1")}`,
+        answerShown: toks.map((x) => (x.k === k ? `<u><b>${esc(x.w)}</b></u>` : esc(x.w))).join(" ") });
+    },
+  });
+  unit({
+    id: "ws_benoem", cases: 4, caseNames: ["zelfstandig naamwoord", "werkwoord", "signaalwoord", "verwijswoord"],
+    gen(level, c = rnd(0, 3)) {
+      const k = WS_K[c], t = pick(WS.filter((x) => x.includes("{" + k + ":"))), toks = wsTokens(t);
+      const idx = pick(toks.map((x, i) => (x.k === k ? i : -1)).filter((i) => i >= 0));
+      const ans = WS_NAAM[k];
+      return base(this, { mode: "mc", instruction: "Welke woordsoort is het aangeduide woord?", prompt: toks.map((x, i) => (i === idx ? `<u><b>${esc(x.w)}</b></u>` : esc(x.w))).join(" "),
+        options: WS_K.map((x) => ({ v: WS_NAAM[x], html: WS_NAAM[x] })), answer: ans, answerShown: `${esc(toks[idx].w.replace(/[.,]$/, ""))} = ${ans}`, tag: "woordsoort" });
+    },
+  });
+  // enkelvoud ↔ meervoud (hele zin)
+  const GETAL_MAP = { ik: "wij", wij: "ik", we: "ik", jij: "jullie", je: "jullie", jullie: "jij", hij: "zij",
+    "de juf": "de juffen", "mijn broer": "mijn broers", oma: "de oma's", "de hond": "de honden", "het meisje": "de meisjes", "onze buurman": "onze buren", "de bakker": "de bakkers", "mijn zus": "mijn zussen", "de meester": "de meesters",
+    "de kinderen": "het kind", "de leerlingen": "de leerling", "de vogels": "de vogel", "onze buren": "onze buurman", "de voetballers": "de voetballer", "mijn vriendinnen": "mijn vriendin" };
+  function getalWissel(z) {
+    const subj2 = GETAL_MAP[z.subj], p2 = z.p < 3 ? z.p + 3 : z.p - 3;
+    const pv2 = vorm(z.pvV, p2, z.tense, subj2, z.sinv);
+    const parts = z.parts.map((x) => (x.r === "O" ? { ...x, t: subj2 } : x.r === "PV" ? { ...x, t: pv2 } : x));
+    const words = parts.flatMap((x) => x.t.split(" "));
+    words[0] = cap(words[0]);
+    return { text: words.join(" ") + z.end, subj2, pv2, parts };
+  }
+  unit({
+    id: "zin_getal", cases: 2, caseNames: ["enkelvoud → meervoud", "meervoud → enkelvoud"],
+    gen(level, c = rnd(0, 1)) {
+      let z; for (let t = 0; t < 200; t++) { z = zin({ level, p: c === 0 ? pick([0, 1, 2, 2]) : pick([3, 4, 5, 5]), inv: level === "easy" ? "none" : pick(["none", "none", "bep"]) }); if (GETAL_MAP[z.subj] && !z.main.nat && z.subj !== "u") break; }
+      const w = getalWissel(z), right = w.text;
+      const onlyO = (() => { const ws = z.parts.flatMap((x) => (x.r === "O" ? w.subj2 : x.t).split(" ")); ws[0] = cap(ws[0]); return ws.join(" ") + z.end; })();
+      const onlyPV = (() => { const ws = z.parts.flatMap((x) => (x.r === "PV" ? w.pv2 : x.t).split(" ")); ws[0] = cap(ws[0]); return ws.join(" ") + z.end; })();
+      const q = base(this, { instruction: `Zet de zin in het <b>${c === 0 ? "meervoud" : "enkelvoud"}</b>. Verander het onderwerp en de persoonsvorm.`, prompt: esc(z.text), answerShown: esc(right), tag: "getal" });
+      if (!typed(level, 0.5)) return Object.assign(q, { mode: "mc", options: shuffle([...new Set([right, onlyO, onlyPV])]).map((x) => ({ v: x, html: esc(x) })), answer: right });
+      return Object.assign(q, { mode: "text", right, chk: (g) => { const a = norm(g); if (a === norm(right)) return { status: "correct" }; if (a === norm(onlyO)) return { status: "wrong", tag: "getal", note: "Pas ook de persoonsvorm aan." }; if (a === norm(onlyPV)) return { status: "wrong", tag: "getal", note: "Zet ook het onderwerp in het " + (c === 0 ? "meervoud." : "enkelvoud.") }; return { status: "wrong", tag: "getal" }; } });
+    },
+  });
+  const UITG = ["je", "tje", "etje", "pje"];
+  unit({
+    id: "verklein", cases: 8, caseNames: ["+je (indelen)", "+tje (indelen)", "+etje (indelen)", "+pje (indelen)", "+je (schrijven)", "+tje (schrijven)", "+etje (schrijven)", "+pje (schrijven)"],
+    gen(level, c = rnd(0, 7)) {
+      const [w, d, u] = pick(VERKLEIN.filter((x) => x[2] === UITG[c % 4]));
+      if (c < 4) return base(this, { mode: "mc", instruction: "Bij welke categorie hoort het verkleinwoord?", prompt: `<b>${esc(w)}</b> → ${esc(d)}`, options: UITG.map((x) => ({ v: x, html: "+" + x })), answer: u, answerShown: `+${u} (${esc(d)})`, tag: "woordvorming", itemLabel: `${w} → ${d}` });
+      const stam = w.replace(/^(.*?)$/, "$1");
+      const fout = [...new Set([stam + "je", stam + "tje", stam + "etje", stam + "pje", stam + stam.slice(-1) + "etje"])].filter((x) => x !== d);
+      const q = base(this, { instruction: "Schrijf het verkleinwoord.", prompt: `${esc(w)} → het …`, answerShown: `${esc(d)} <small>(+${u})</small>`, tag: "woordvorming", itemLabel: `${w} → ${d}` });
+      if (!typed(level, 0.6)) return Object.assign(q, { mode: "mc", options: shuffle([d, ...shuffle(fout).slice(0, level === "easy" ? 2 : 3)]).map((x) => ({ v: x, html: esc(x) })), answer: d });
+      return Object.assign(q, { mode: "text", short: true, right: d, chk: (g) => { const a = norm(g).replace(/^het /, ""); return a === d ? { status: "correct" } : { status: "wrong", tag: "woordvorming", note: fout.includes(a) ? `Het is +${u}.` : "" }; } });
+    },
+  });
+  unit({
+    id: "meervoud_zn", cases: MEERVOUD.length,
+    gen(level, c = rnd(0, MEERVOUD.length - 1)) {
+      const [ev, mv] = MEERVOUD[c], w = ev.replace(/^(de|het) /, "");
+      const fout = [...new Set([w + "en", w + "s", w + "'s", w + w.slice(-1) + "en", w + "ten", w.replace(/(.)\1?$/, "$1") + "en"])].filter((x) => !mv.includes(x) && x !== w);
+      const q = base(this, { instruction: "Schrijf het meervoud. <small>(Twijfel je? Kijk in het woordenboek.)</small>", prompt: `${esc(ev)} → de …`, answerShown: `de ${esc(mv.join(" / "))}`, tag: "woordvorming", itemLabel: `${ev} → ${mv[0]}` });
+      if (!typed(level, 0.6)) return Object.assign(q, { mode: "mc", options: shuffle([mv[0], ...shuffle(fout).slice(0, level === "easy" ? 2 : 3)]).map((x) => ({ v: x, html: esc(x) })), answer: mv[0], acc: mv });
+      return Object.assign(q, { mode: "text", short: true, right: mv[0], chk: (g) => { const a = norm(g).replace(/^de /, "").replace(/’/g, "'"); return mv.includes(a) ? { status: "correct" } : { status: "wrong", tag: "woordvorming" }; } });
+    },
+  });
+  const GEN_K = ["m.", "v.", "o."];
+  unit({
+    id: "genus", cases: 6, caseNames: ["mannelijk", "vrouwelijk", "onzijdig", "mannelijk", "vrouwelijk", "onzijdig"],
+    gen(level, c = rnd(0, 5)) {
+      const g = GEN_K[c % 3], [w] = pick(GENUS.filter((x) => x[1] === g));
+      const naam = { "m.": "mannelijk (m.)", "v.": "vrouwelijk (v.)", "o.": "onzijdig (o.)" };
+      return base(this, { mode: "mc", instruction: "Welk genus heeft dit zelfstandig naamwoord? <small>(Zoek op in het woordenboek.)</small>", prompt: `<b>${esc(w)}</b>`, options: GEN_K.map((x) => ({ v: x, html: naam[x] })), answer: g,
+        answerShown: `${naam[g]}${g === "o." ? " – het " + esc(w) : " – de " + esc(w)}`, tag: "genus", itemLabel: `${w} (${g})` });
+    },
+  });
+  unit({
+    id: "samenstelling", cases: SAMEN.length,
+    gen(level, c = rnd(0, SAMEN.length - 1)) {
+      const [a, b, r, f] = SAMEN[c];
+      const q = base(this, { instruction: "Vorm een samenstelling. <small>(Let op: soms komt er een s of en tussen.)</small>", prompt: `${esc(a)} + ${esc(b)} = …`, answerShown: `<b>${esc(r)}</b>`, tag: "woordvorming", itemLabel: `${a} + ${b} = ${r}` });
+      if (!typed(level, 0.6)) return Object.assign(q, { mode: "mc", options: shuffle([r, ...f]).map((x) => ({ v: x, html: esc(x) })), answer: r });
+      return Object.assign(q, { mode: "text", short: true, right: r, chk: (g) => (norm(g).replace(/^(de|het|een) /, "") === r ? { status: "correct" } : { status: "wrong", tag: "woordvorming" }) });
+    },
+  });
+  unit({
+    id: "afleiding", cases: AFLEID.length,
+    gen(level, c = rnd(0, AFLEID.length - 1)) {
+      const [a, b, r, f] = AFLEID[c];
+      const q = base(this, { instruction: "Vorm een afleiding: plak het voorvoegsel of achtervoegsel aan het grondwoord. Let op de spelling!", prompt: `${esc(a)} + ${esc(b)} = …`, answerShown: `<b>${esc(r)}</b>`, tag: "woordvorming", itemLabel: `${a} + ${b} = ${r}` });
+      if (!typed(level, 0.6)) return Object.assign(q, { mode: "mc", options: shuffle([r, ...f]).map((x) => ({ v: x, html: esc(x) })), answer: r });
+      return Object.assign(q, { mode: "text", short: true, right: r, chk: (g) => (norm(g) === r ? { status: "correct" } : { status: "wrong", tag: "woordvorming" }) });
+    },
+  });
+  function verbindUnit(id, LIST, wat) {
+    unit({
+      id, cases: 4, caseNames: ["reeks 1", "reeks 2", "reeks 3", "reeks 4"],
+      gen(level, c) {
+        const n = level === "easy" ? 3 : 4, rows = shuffle(LIST).slice(0, n), extra = shuffle(LIST.filter((x) => !rows.includes(x))).slice(0, level === "hard" ? 2 : 1);
+        const flip = Math.random() < 0.3 && !Vakken.vast;
+        const L = rows.map((x) => (flip ? [x[1], x[0]] : x)), opts = shuffle([...L.map((x) => x[1]), ...extra.map((x) => (flip ? x[0] : x[1]))]);
+        return base(this, { mode: "pick", instruction: `Verbind elk woord met het juiste <b>${wat}</b>.`, prompt: "", picks: L.map((x) => ({ label: esc(x[0]), opts: opts.map((o) => ({ v: o, html: esc(o) })) })), right: L.map((x) => x[1]), tag: "betekenis",
+          answerShown: L.map((x) => `${esc(x[0])} – <b>${esc(x[1])}</b>`).join(" · "), itemLabel: `${wat}: ${L.map((x) => x[0]).join(", ")}`,
+          chk: (g) => { const bad = L.filter((x, i) => g[i] !== x[1]).map((x) => x[0]); return !bad.length ? { status: "correct" } : { status: "wrong", tag: "betekenis", note: `Fout bij: ${bad.join(", ")}.` }; } });
+      },
+    });
+  }
+  verbindUnit("tegengesteld", TEGEN, "tegengestelde");
+  verbindUnit("synoniem", SYNO, "synoniem");
+  unit({
+    id: "bn_aanvullen", cases: BN.length,
+    gen(level, c = rnd(0, BN.length - 1)) {
+      const X = BN[c];
+      const q = base(this, { instruction: X.vorm ? "Vul het bijvoeglijk naamwoord in de juiste vorm in." : "Vul een passend bijvoeglijk naamwoord aan.", prompt: esc(X.z).replace("___", "<b>___</b>"), answerShown: esc(X.a.join(" / ")), tag: "betekenis", itemLabel: X.z });
+      if (X.vorm && typed(level, 0.5)) return Object.assign(q, { mode: "text", short: true, right: X.a[0], chk: (g) => (X.a.includes(norm(g)) ? { status: "correct" } : { status: "wrong", tag: "betekenis", note: "Let op de e: een groot huis – het grote huis." }) });
+      const ok = pick(X.a);
+      return Object.assign(q, { mode: "mc", options: shuffle([ok, ...X.f.slice(0, level === "easy" ? 2 : 3)]).map((x) => ({ v: x, html: esc(x) })), answer: ok, acc: X.a });
+    },
+  });
+  unit({
+    id: "verwijs_tekst", cases: VERWIJS_TEKST.length, caseNames: VERWIJS_TEKST.map((t) => t.titel),
+    gen(level, c = rnd(0, VERWIJS_TEKST.length - 1)) {
+      const T = VERWIJS_TEKST[c];
+      const prompt = `<b>${esc(T.titel)}</b><br>` + esc(T.t).replace(/\{(\d)\}/g, (m, i) => `<b class="acc">(${+i + 1})</b>`);
+      return base(this, { mode: "pick", instruction: "Zet de verwijswoorden op de juiste plaats.", prompt, itemLabel: `Verwijswoorden: ${T.titel}`,
+        picks: T.a.map((_, i) => ({ label: `(${i + 1})`, opts: shuffle(T.o).map((o) => ({ v: o, html: esc(o) })) })), right: T.a.map((x) => x[0]), tag: "verwijs",
+        answerShown: T.a.map((x, i) => `(${i + 1}) ${esc(x[0])}${x.length > 1 ? ` <small>(ook: ${x.slice(1).map(esc).join(", ")})</small>` : ""}`).join(" · "),
+        chk: (g) => { const bad = T.a.map((x, i) => (x.includes(g[i]) ? null : i + 1)).filter(Boolean); return !bad.length ? { status: "correct" } : { status: "wrong", tag: "verwijs", note: `Fout bij ${bad.map((b) => `(${b})`).join(", ")}.` }; } });
+    },
+  });
   unit({
     id: "begrippen", cases: BEGRIPPEN.length,
     gen(level, c = rnd(0, BEGRIPPEN.length - 1)) {
@@ -348,6 +488,10 @@
       { label: "🧩 Zinnen vormen", select: (u) => u.group === "Z" },
       { label: "🔗 Signaalwoorden", select: (u) => u.group === "S" },
       { label: "👉 Verwijswoorden", select: (u) => u.group === "V" },
+      { label: "🔤 Woordsoorten", select: (u) => u.group === "K" },
+      { label: "🧱 Woordvorming", select: (u) => u.group === "N" },
+      { label: "↔️ Woordbetekenis", select: (u) => u.group === "T" },
+      { label: "📋 Toetswijzer examen", select: (u) => ["ow_aanduiden", "pv_aanduiden", "ws_aanduiden", "ws_benoem", "pv_getal", "persoon_bepalen", "stam_inf", "zin_getal", "bn_aanvullen", "verklein", "meervoud_zn", "genus", "samenstelling", "afleiding", "tegengesteld", "synoniem", "signaal_tekst", "verwijs_tekst"].includes(u.id) },
     ],
     settings: [],
     levels: I.levels, allInfo: I.allInfo, tags: TAGS,

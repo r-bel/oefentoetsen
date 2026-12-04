@@ -11,6 +11,9 @@
     { id: "Z", titel: "Zinnen vormen", short: "zinsbouw", p: "" },
     { id: "S", titel: "Signaalwoorden", short: "signaalwoorden", p: "17" },
     { id: "V", titel: "Verwijswoorden", short: "verwijswoorden", p: "13" },
+    { id: "K", titel: "Woordsoorten herkennen en benoemen", short: "woordsoorten", p: "" },
+    { id: "N", titel: "Woordvorming: verkleinwoord, meervoud, genus, samenstelling, afleiding", short: "woordvorming", p: "" },
+    { id: "T", titel: "Woordbetekenis: tegengesteld, synoniem, bijvoeglijk naamwoord", short: "woordbetekenis", p: "" },
     { id: "B", titel: "Begrippen en trucjes", short: "begrippen", p: "" },
   ];
   const UNITS = {
@@ -24,13 +27,13 @@
       rule: "Een zin kan meer dan één werkwoord hebben: de persoonsvorm en de andere werkwoorden (vaak achteraan: spelen, gebakken). Mijn broer heeft een taart gebakken → heeft (persoonsvorm) en gebakken." },
     tijd_omzetten: { group: "W", label: "Persoonsvorm: tegenwoordige tijd ↔ verleden tijd",
       rule: "Tegenwoordige tijd: nu (ik speel, hij speelt). Verleden tijd: vroeger (ik speelde, wij speelden). Regelmatig: stam + te/de (’t kofschip: stam eindigt op t, k, f, s, ch, p → te). Onregelmatig leer je vanbuiten: lopen → liep, eten → at, zijn → was." },
-    stam_inf: { group: "W", label: "Stam en infinitief van een werkwoord",
-      rule: "Infinitief = het hele werkwoord (lopen, voorspellen). Stam = de ik-vorm (ik loop, ik voorspel)." },
+    stam_inf: { group: "W", label: "Infinitief (= wij-vorm) en stam van een werkwoord",
+      rule: "Infinitief = het hele werkwoord = de wij-vorm (wij lopen → lopen). Stam = de ik-vorm (ik loop, ik voorspel)." },
     ww_vorm: { group: "W", label: "De juiste werkwoordsvorm schrijven (persoon en tijd)",
       rule: "Zoek de stam (ik-vorm). Tegenwoordige tijd: ik loop · jij/hij loopt · wij/jullie/zij lopen. Verleden tijd: stam + te/de (’t kofschip) of onregelmatig: ik liep · wij liepen." },
     tijd_herkennen: { group: "W", label: "Tegenwoordige of verleden tijd?",
       rule: "Kijk naar de persoonsvorm: past ‘vandaag’ of ‘nu’ erbij, dan is het tegenwoordige tijd. Past ‘gisteren’ erbij, dan is het verleden tijd." },
-    pv_getal: { group: "R", label: "Persoonsvorm in het enkelvoud of het meervoud?",
+    pv_getal: { group: "R", label: "Onderwerp en persoonsvorm: enkelvoud of meervoud?",
       rule: "Enkelvoud: het onderwerp is één persoon of ding (ik, jij, hij, de wind). Meervoud: meer dan één (wij, jullie, zij, de golven). De persoonsvorm past zich aan: hij loopt – zij lopen." },
     persoon_bepalen: { group: "R", label: "In welke persoon staat het onderwerp?",
       rule: "1e persoon: ik (enkelvoud), wij/we (meervoud). 2e persoon: jij/je/u (enkelvoud), jullie (meervoud). 3e persoon: hij, zij, het, de juf, mijn broer (enkelvoud) – zij/ze, de kinderen (meervoud)." },
@@ -48,6 +51,30 @@
       rule: "Verwijswoorden (hij, zij, ze, het, die, dat, daar, hun, haar …) verwijzen naar iets wat eerder in de tekst staat. Lees terug: wie of wat wordt bedoeld?" },
     verwijs_invullen: { group: "V", label: "Vul het juiste verwijswoord in",
       rule: "Kies het woord dat past: een de-woord → die, een het-woord → dat, een meervoud → ze/die, een plaats → daar, een persoon → hij/zij." },
+    ws_aanduiden: { group: "K", label: "Woordsoorten aanduiden (zelfstandige naamwoorden, werkwoorden, signaal- en verwijswoorden)",
+      rule: "Zelfstandig naamwoord: een persoon, dier, ding of begrip; je kan er de/het/een voor zetten (de hond, het weer, Gent). Werkwoord: wat iemand doet of wat er gebeurt (spelen, is). Signaalwoord: toont het verband (want, daarna, maar). Verwijswoord: verwijst naar iets wat eerder in de tekst staat (hij, ze, die, daar, haar)." },
+    ws_benoem: { group: "K", label: "Welke woordsoort is het aangeduide woord?",
+      rule: "Kan je er de/het/een voor zetten? → zelfstandig naamwoord. Kan je het in een andere tijd zetten? → werkwoord. Toont het een verband tussen zinnen? → signaalwoord. Verwijst het terug naar iets of iemand? → verwijswoord." },
+    zin_getal: { group: "R", label: "Een zin omzetten van enkelvoud naar meervoud (en omgekeerd)",
+      rule: "Zet het onderwerp in het meervoud (de hond → de honden, ik → wij, jij → jullie, hij → zij) en pas de persoonsvorm aan (blaft → blaffen). De rest van de zin blijft gelijk." },
+    verklein: { group: "N", label: "Verkleinwoorden: +je, +tje, +etje of +pje",
+      rule: "+je: de meeste woorden (boekje, huisje). +tje: na een klinker, na -el, -en, -er of een lange klank + l, n, r, w (autootje, tafeltje, stoeltje, vrouwtje). +etje: korte klank + l, m, n, r, ng (balletje, kammetje, ringetje). +pje: na een lange klank + m of na -lm, -rm (boompje, filmpje, armpje)." },
+    meervoud_zn: { group: "N", label: "Het meervoud van een zelfstandig naamwoord",
+      rule: "Meestal +en of +s (boeken, bakkers). Let op de klank: boom → bomen, bal → ballen. f wordt v (brief → brieven), s wordt z (huis → huizen). Na a, i, o, u, y: 's (auto's). Uitzonderingen: kind → kinderen, ei → eieren, stad → steden. Twijfel je? Kijk in het woordenboek." },
+    genus: { group: "N", label: "Genus van een zelfstandig naamwoord (m., v. of o.)",
+      rule: "In het woordenboek staat achter het woord m. (mannelijk), v. (vrouwelijk) of o. (onzijdig). Een het-woord is altijd o. Woorden op -heid, -ing, -schap en -te zijn meestal v. Verkleinwoorden (-je) zijn o." },
+    samenstelling: { group: "N", label: "Samenstellingen vormen",
+      rule: "Plak twee woorden aan elkaar: voet + bal = voetbal. Soms komt er een s of en tussen: dorp + plein = dorpsplein, boek + kast = boekenkast." },
+    afleiding: { group: "N", label: "Afleidingen: voorvoegsel of achtervoegsel aan het grondwoord",
+      rule: "Voorvoegsel vóór het grondwoord (on-, ver-, be-, ont-, her-): oneerlijk, verkopen. Achtervoegsel erachter (-heid, -schap, -ing, -ig, -lijk, -loos, -baar, -te, -er): gezondheid, vriendschap. Let op de spelling: zon → zonnig, lees → lezer." },
+    tegengesteld: { group: "T", label: "Verbind het woord met het tegengestelde",
+      rule: "Het tegengestelde betekent het omgekeerde: groot ↔ klein, winnen ↔ verliezen, binnen ↔ buiten." },
+    synoniem: { group: "T", label: "Verbind het woord met het synoniem",
+      rule: "Een synoniem betekent (bijna) hetzelfde: snel = vlug, boos = kwaad, de dokter = de arts." },
+    bn_aanvullen: { group: "T", label: "Vul een passend bijvoeglijk naamwoord aan",
+      rule: "Een bijvoeglijk naamwoord zegt iets over een zelfstandig naamwoord (de warme zon). Let op de e: een groot huis – het grote huis – grote huizen." },
+    verwijs_tekst: { group: "V", label: "Verwijswoorden op de juiste plaats in een tekst",
+      rule: "Kijk naar het woord waarnaar je verwijst: een persoon (hij, zij, hem, haar), meervoud (ze, hun), een de-woord (die), een het-woord (dat, het), een plaats (daar)." },
     begrippen: { group: "B", label: "Begrippen en trucjes",
       rule: "Persoonsvorm: verander de tijd of maak een vraagzin. Onderwerp: wie/wat + persoonsvorm? Signaalwoorden tonen het verband tussen zinnen." },
   };
@@ -91,7 +118,7 @@
     waaien: { nat: true, s2: ["de wind", "de storm"], s5: ["de winden", "de stormen"], ik: "waai", t2: "waait", m: "waaien", ve: "waaide", vm: "waaiden", vd: "gewaaid", c: ["hard over de zee", "door de straten"] },
     beven: { nat: true, s2: ["de aarde", "de grond"], s5: ["de huizen", "de muren"], ik: "beef", t2: "beeft", m: "beven", ve: "beefde", vm: "beefden", vd: "gebeefd", c: ["heel hevig", "een hele minuut"] },
     stromen: { nat: true, s2: ["het water", "de lava"], s5: ["de rivieren", "de beken"], ik: "stroom", t2: "stroomt", m: "stromen", ve: "stroomde", vm: "stroomden", vd: "gestroomd", c: ["over de straat", "naar de zee"] },
-    vallen: { nat: true, s2: ["de sneeuw", "een boom"], s5: ["de glazen", "de stenen"], ik: "val", t2: "valt", m: "vallen", ve: "viel", vm: "vielen", c: ["uit de kast", "op de grond"] },
+    vallen: { nat: true, s2: ["een glas", "een vaas"], s5: ["de glazen", "de borden"], ik: "val", t2: "valt", m: "vallen", ve: "viel", vm: "vielen", c: ["uit de kast", "op de grond"] },
     voorspellen: { ik: "voorspel", t2: "voorspelt", m: "voorspellen", ve: "voorspelde", vm: "voorspelden", vd: "voorspeld", c: ["het weer", "een zware storm"] },
     brengen: { ik: "breng", t2: "brengt", m: "brengen", ve: "bracht", vm: "brachten", vd: "gebracht", c: ["eten naar de dieren", "de post rond"] },
   };
@@ -194,6 +221,96 @@
     { t: "De jongen vond een fossiel. ___ was heel trots.", a: "Hij", o: ["Hij", "Het", "Ze", "Daar"] },
     { t: "Er kwam een orkaan aan. ___ raasde over de eilanden.", a: "Die", o: ["Die", "Dat", "Daar", "Het"] },
   ];
+
+  // ---------- woordsoorten: {z:…} zelfstandig nw, {w:…} werkwoord, {s:…} signaalwoord, {v:…} verwijswoord ----------
+  const WS = [
+    "Mijn {z:broer} {w:kocht} een nieuwe {z:fiets}. {v:Hij} {w:is} heel trots.",
+    "De {z:kinderen} {w:spelen} in de {z:tuin}, {s:want} de {z:zon} {w:schijnt}.",
+    "{s:Eerst} {w:wast} {z:mama} de {z:groenten}. {s:Daarna} {w:snijdt} {v:ze} {v:die} in {z:stukjes}.",
+    "De {z:juf} {w:vertelt} een {z:verhaal}. {v:Het} {w:gaat} over een {z:draak}.",
+    "{z:Oma} {w:woont} in {z:Gent}. {v:Daar} {w:bezoeken} de {z:kleinkinderen} {v:haar} elke {z:zondag}.",
+    "Het {z:weer} {w:was} slecht, {s:maar} de {z:wedstrijd} {w:begon} {s:toch}.",
+    "De {z:hond} {w:had} {z:honger}. {s:Daarom} {w:at} {v:hij} al {v:zijn} {z:brokjes}.",
+    "{z:Vulkanen} {w:zijn} gevaarlijk. {v:Ze} {w:kunnen} {z:lava} {w:spuwen}.",
+    "In de {z:winter} {w:valt} er {z:sneeuw}, {s:dus} {w:dragen} de {z:kinderen} {v:hun} {z:laarzen}.",
+    "De {z:leerlingen} {w:maken} een {z:tekening}. {s:Bovendien} {w:schrijven} {v:ze} een {z:gedicht}.",
+    "{z:Papa} {w:kookt} {z:spaghetti}, {s:omdat} de {z:kinderen} {v:die} lekker {w:vinden}.",
+    "De {z:vogel} {w:bouwt} een {z:nest}. {v:Dat} {w:maakt} {v:hij} van {z:takjes} en {z:veren}.",
+    "Mijn {z:zus} {w:speelt} {z:piano}. {s:Ook} {w:zingt} {v:ze} in een {z:koor}.",
+    "De {z:bus} {w:was} te laat. {s:Toch} {w:kwamen} de {z:leerlingen} op {z:tijd} op {z:school}.",
+    "Het {z:museum} {w:ligt} naast het {z:station}. {v:Daar} {w:hangen} oude {z:schilderijen}.",
+    "{s:Tijdens} de {z:storm} {w:vielen} er {z:bomen} op de {z:weg}.",
+  ];
+  const WS_NAAM = { z: "zelfstandig naamwoord", w: "werkwoord", s: "signaalwoord", v: "verwijswoord" };
+  // verkleinwoorden: [woord, verkleinwoord, uitgang]
+  const VERKLEIN = [
+    ["boek", "boekje", "je"], ["huis", "huisje", "je"], ["kat", "katje", "je"], ["hond", "hondje", "je"], ["broek", "broekje", "je"], ["schrift", "schriftje", "je"], ["bed", "bedje", "je"], ["vis", "visje", "je"], ["kast", "kastje", "je"], ["hoed", "hoedje", "je"],
+    ["stoel", "stoeltje", "tje"], ["tafel", "tafeltje", "tje"], ["auto", "autootje", "tje"], ["vrouw", "vrouwtje", "tje"], ["deur", "deurtje", "tje"], ["schoen", "schoentje", "tje"], ["ei", "eitje", "tje"], ["koe", "koetje", "tje"], ["sleutel", "sleuteltje", "tje"], ["zee", "zeetje", "tje"],
+    ["bal", "balletje", "etje"], ["man", "mannetje", "etje"], ["kam", "kammetje", "etje"], ["ster", "sterretje", "etje"], ["ring", "ringetje", "etje"], ["pan", "pannetje", "etje"], ["bel", "belletje", "etje"], ["zon", "zonnetje", "etje"],
+    ["boom", "boompje", "pje"], ["bloem", "bloempje", "pje"], ["arm", "armpje", "pje"], ["film", "filmpje", "pje"], ["raam", "raampje", "pje"], ["duim", "duimpje", "pje"], ["riem", "riempje", "pje"], ["worm", "wormpje", "pje"],
+  ];
+  // meervoud: [enkelvoud, [aanvaarde meervouden]]
+  const MEERVOUD = [
+    ["de boom", ["bomen"]], ["de bal", ["ballen"]], ["het kind", ["kinderen"]], ["het ei", ["eieren"]], ["de brief", ["brieven"]], ["het huis", ["huizen"]], ["de auto", ["auto's"]], ["de euro", ["euro's"]],
+    ["het meisje", ["meisjes"]], ["de bakker", ["bakkers"]], ["de stad", ["steden"]], ["het schip", ["schepen"]], ["de dag", ["dagen"]], ["de weg", ["wegen"]], ["de kat", ["katten"]], ["de muis", ["muizen"]],
+    ["de vriend", ["vrienden"]], ["de foto", ["foto's"]], ["de oma", ["oma's"]], ["de tafel", ["tafels"]], ["de deur", ["deuren"]], ["het been", ["benen"]], ["het lid", ["leden"]], ["de koe", ["koeien"]],
+    ["de held", ["helden"]], ["de appel", ["appels", "appelen"]], ["de rivier", ["rivieren"]], ["de prijs", ["prijzen"]], ["de wolf", ["wolven"]], ["de film", ["films"]], ["het blad", ["bladeren", "bladen", "blaren"]], ["de zee", ["zeeën"]],
+  ];
+  // genus zoals in het woordenboek
+  const GENUS = [
+    ["boek", "o."], ["huis", "o."], ["raam", "o."], ["meisje", "o."], ["paard", "o."], ["kind", "o."], ["water", "o."], ["dak", "o."], ["bos", "o."], ["bed", "o."], ["glas", "o."], ["potlood", "o."], ["konijn", "o."],
+    ["stoel", "m."], ["tuin", "m."], ["hond", "m."], ["boom", "m."], ["muur", "m."], ["sleutel", "m."], ["vis", "m."], ["vogel", "m."], ["appel", "m."], ["bal", "m."], ["voet", "m."], ["berg", "m."], ["wind", "m."],
+    ["deur", "v."], ["kast", "v."], ["school", "v."], ["straat", "v."], ["tafel", "v."], ["kerk", "v."], ["kat", "v."], ["muis", "v."], ["hand", "v."], ["stad", "v."], ["schaar", "v."], ["ziekte", "v."], ["vrijheid", "v."], ["wandeling", "v."], ["vriendschap", "v."],
+  ];
+  // samenstellingen: [woord 1, woord 2, samenstelling, foute vormen]
+  const SAMEN = [
+    ["voet", "bal", "voetbal", ["balvoet", "voetenbal"]], ["school", "bel", "schoolbel", ["schoolsbel", "belschool"]], ["boek", "kast", "boekenkast", ["boekkast", "boekskast"]], ["kip", "soep", "kippensoep", ["kipsoep", "kipssoep"]],
+    ["dorp", "plein", "dorpsplein", ["dorpplein", "dorpenplein"]], ["stad", "huis", "stadhuis", ["stadshuis", "stedenhuis"]], ["fiets", "pomp", "fietspomp", ["fietsenpomp", "pompfiets"]], ["hond", "hok", "hondenhok", ["hondhok", "hondshok"]],
+    ["regen", "jas", "regenjas", ["regensjas", "jasregen"]], ["zee", "meeuw", "zeemeeuw", ["zeeënmeeuw", "zeesmeeuw"]], ["appel", "taart", "appeltaart", ["appelstaart", "appelentaart"]], ["boom", "hut", "boomhut", ["bomenhut", "hutboom"]],
+    ["sneeuw", "pop", "sneeuwpop", ["sneeuwspop", "popsneeuw"]], ["zand", "kasteel", "zandkasteel", ["zandskasteel", "kasteelzand"]], ["schaap", "herder", "schapenherder", ["schaapherder", "schaapsherder"]], ["paard", "staart", "paardenstaart", ["paardstaart", "paardsstaart"]],
+    ["kerst", "boom", "kerstboom", ["kerstenboom", "boomkerst"]], ["tafel", "laken", "tafellaken", ["tafelslaken", "tafelaken"]],
+  ];
+  // afleidingen: [voorvoegsel of grondwoord, grondwoord of achtervoegsel, afleiding, foute vormen]
+  const AFLEID = [
+    ["on-", "eerlijk", "oneerlijk", ["oneerlijkheid", "ontereerlijk"]], ["on-", "mogelijk", "onmogelijk", ["ommogelijk", "onnemogelijk"]], ["on-", "zichtbaar", "onzichtbaar", ["ontzichtbaar", "onzichbaar"]],
+    ["ver-", "kopen", "verkopen", ["verkoopen", "vercopen"]], ["her-", "halen", "herhalen", ["herhaalen", "heerhalen"]], ["be-", "lonen", "belonen", ["beloonen", "bellonen"]], ["ont-", "dekken", "ontdekken", ["ondekken", "ontdeken"]],
+    ["vriend", "-schap", "vriendschap", ["vriendschapp", "vrientschap"]], ["ziek", "-te", "ziekte", ["ziektte", "ziekete"]], ["gezond", "-heid", "gezondheid", ["gezondhijd", "gezondtheid"]], ["teken", "-ing", "tekening", ["tekenning", "tekeing"]],
+    ["vriend", "-elijk", "vriendelijk", ["vriendlijk", "vrientelijk"]], ["zon", "-ig", "zonnig", ["zonig", "zonnich"]], ["werk", "-loos", "werkloos", ["werkelos", "werklos"]], ["drink", "-baar", "drinkbaar", ["drinkbar", "drinkebaar"]],
+    ["lees", "-er", "lezer", ["leeser", "leezer"]], ["bak", "-er", "bakker", ["baker", "bakkerr"]], ["moed", "-ig", "moedig", ["moedich", "moeddig"]], ["dank", "-baar", "dankbaar", ["dankebaar", "dankbar"]], ["kleur", "-loos", "kleurloos", ["kleurlos", "kleurelos"]],
+  ];
+  const TEGEN = [
+    ["groot", "klein"], ["warm", "koud"], ["snel", "traag"], ["open", "dicht"], ["vol", "leeg"], ["nat", "droog"], ["dik", "dun"], ["hoog", "laag"], ["lang", "kort"], ["sterk", "zwak"],
+    ["vroeg", "laat"], ["winnen", "verliezen"], ["lachen", "huilen"], ["beginnen", "eindigen"], ["boven", "onder"], ["binnen", "buiten"], ["veel", "weinig"], ["de vriend", "de vijand"], ["de dag", "de nacht"],
+    ["de zomer", "de winter"], ["arm", "rijk"], ["ziek", "gezond"], ["moeilijk", "makkelijk"], ["duur", "goedkoop"], ["licht", "donker"], ["vragen", "antwoorden"], ["kopen", "verkopen"], ["alles", "niets"],
+  ];
+  const SYNO = [
+    ["snel", "vlug"], ["mooi", "prachtig"], ["beginnen", "starten"], ["stoppen", "ophouden"], ["praten", "spreken"], ["blij", "vrolijk"], ["bang", "angstig"], ["boos", "kwaad"], ["slim", "verstandig"],
+    ["dapper", "moedig"], ["gemakkelijk", "eenvoudig"], ["rustig", "kalm"], ["de dokter", "de arts"], ["de fiets", "het rijwiel"], ["de auto", "de wagen"], ["gooien", "werpen"], ["vreemd", "raar"],
+    ["misschien", "wellicht"], ["meteen", "onmiddellijk"],
+  ];
+  // bijvoeglijk naamwoord aanvullen: z (___), a = juiste, f = afleiders
+  const BN = [
+    { z: "De ___ zon scheen de hele dag.", a: ["warme", "felle", "stralende"], f: ["natte", "zure", "trage"] },
+    { z: "Na de wandeling had ik ___ voeten.", a: ["natte", "koude", "vermoeide", "pijnlijke"], f: ["zoete", "ronde", "luide"] },
+    { z: "Mijn opa vertelt altijd ___ verhalen.", a: ["spannende", "grappige", "mooie", "leuke"], f: ["vierkante", "natte", "zoute"] },
+    { z: "De ___ hond blafte de hele nacht.", a: ["luide", "boze", "jonge", "kleine"], f: ["vierkante", "zoete", "droge"] },
+    { z: "In de winter draag ik een ___ jas.", a: ["warme", "dikke", "lange"], f: ["dunne", "natte", "zure"] },
+    { z: "Het ijs smaakte heel ___.", a: ["lekker", "zoet", "fris"], f: ["vierkant", "luid", "traag"] },
+    { z: "De ___ kinderen speelden op de speelplaats.", a: ["vrolijke", "drukke", "blije"], f: ["houten", "zure", "vierkante"] },
+    { z: "Het was een ___ film: ik moest de hele tijd lachen.", a: ["grappige", "leuke", "vrolijke"], f: ["saaie", "enge", "droevige"] },
+    { z: "Dat is een ___ huis. (groot)", a: ["groot"], f: ["grote", "groots"], vorm: 1 },
+    { z: "Het ___ huis staat al jaren leeg. (oud)", a: ["oude"], f: ["oud", "ouden"], vorm: 1 },
+    { z: "Ik zag twee ___ katten op het dak. (zwart)", a: ["zwarte"], f: ["zwart", "zwarten"], vorm: 1 },
+    { z: "Mijn zus heeft een ___ fiets gekregen. (nieuw)", a: ["nieuwe"], f: ["nieuw", "nieuws"], vorm: 1 },
+    { z: "Dat is een ___ boek. (dik)", a: ["dik"], f: ["dikke", "dikk"], vorm: 1 },
+  ];
+  const VERWIJS_TEKST = [
+    { titel: "Vulkanen", t: "Vulkanen zijn gevaarlijk. {0} zien er vaak uit als gewone bergen. Bovenaan zit een krater. {1} komt de lava uit. Alle stenen {2} uit de vulkaan komen, stapelen zich op.", a: [["ze", "zij"], ["daar"], ["die"]], o: ["ze", "daar", "die", "het", "hij"] },
+    { titel: "De nieuwe fiets", t: "Mijn zus heeft een nieuwe fiets. {0} is rood met witte strepen. Elke dag rijdt {1} ermee naar school. {2} juf vindt de fiets ook heel mooi.", a: [["die", "hij"], ["ze", "zij"], ["haar"]], o: ["die", "ze", "haar", "het", "daar"] },
+    { titel: "De hut", t: "De kinderen bouwen een hut in het bos. {0} maken ze van takken en bladeren. Het bos ligt achter de school. {1} spelen ze elke woensdag. {2} ouders mogen niet binnen!", a: [["die"], ["daar"], ["hun"]], o: ["die", "daar", "hun", "het", "hem"] },
+    { titel: "Opa en Max", t: "Opa heeft een oude hond. {0} heet Max. Opa wandelt elke dag met {1}. {2} wandelingen duren soms een uur.", a: [["die", "hij"], ["hem"], ["hun"]], o: ["die", "hem", "hun", "het", "daar"] },
+    { titel: "In het museum", t: "Het museum staat naast het station. {0} hangen schilderijen van Franse schilders. {1} zijn heel beroemd. De gids vertelt over de schilders. {2} leven was soms erg moeilijk.", a: [["daar"], ["die", "ze"], ["hun"]], o: ["daar", "die", "hun", "het", "hij"] },
+  ];
   const BEGRIPPEN = [
     { q: "Hoe vind je de persoonsvorm? (truc 1)", a: "Verander de tijd van de zin: het werkwoord dat verandert, is de persoonsvorm.", f: ["Zoek het langste woord van de zin.", "Het is altijd het eerste woord van de zin.", "Zoek het woord na ‘de’ of ‘het’."] },
     { q: "Hoe vind je de persoonsvorm? (truc 2)", a: "Maak er een vraagzin van (ja/nee-vraag): de persoonsvorm komt vooraan.", f: ["Zet de zin in het meervoud.", "Schrap alle woorden met een hoofdletter.", "Zoek het laatste woord van de zin."] },
@@ -228,6 +345,10 @@
     getal: { title: "Enkelvoud of meervoud", short: "getal", advice: "Eén persoon of ding = enkelvoud; meer dan één = meervoud. Kijk naar het onderwerp.", page: "21" },
     stam: { title: "Stam en infinitief", short: "stam/infinitief", advice: "Infinitief = het hele werkwoord (lopen). Stam = de ik-vorm (loop).", page: "22" },
     verwijs: { title: "Verwijswoorden", short: "verwijswoorden", advice: "Lees terug in de tekst: naar welke persoon, welk ding of welke plaats verwijst het woord?", page: "13" },
+    woordsoort: { title: "Woordsoorten", short: "woordsoorten", advice: "Zelfstandig naamwoord: de/het/een ervoor. Werkwoord: in een andere tijd te zetten. Signaalwoord: verband. Verwijswoord: verwijst terug.", page: "" },
+    woordvorming: { title: "Woordvorming en spelling", short: "woordvorming", advice: "Verkleinwoorden: je/tje/etje/pje. Meervoud: let op de klank (bomen, ballen), f → v, s → z. Samenstelling: soms s of en ertussen.", page: "" },
+    genus: { title: "Genus", short: "genus", advice: "Zoek op in het woordenboek: m., v. of o. Een het-woord is o.", page: "" },
+    betekenis: { title: "Woordbetekenis", short: "betekenis", advice: "Tegengesteld = het omgekeerde; synoniem = hetzelfde.", page: "" },
     fout: { title: "Fout", short: "fout", advice: "", page: "" },
   };
   Vakken.setInhoud("nederlands-5", {
@@ -240,6 +361,6 @@
       hard: { title: "🔥 Moeilijk", desc: "langere zinnen, vraagzinnen, zelf schrijven" },
     },
     allInfo: "<b>Eindtoets-modus:</b> elk soort oefening uit de gekozen onderdelen komt één keer aan bod (telkens met een nieuwe zin).",
-    GROUPS, UNITS, PERSONEN, SUBJ, V, MODAAL, BEP, TEKSTEN, ZINNEN, VERVOLG, VERWIJS, VERWIJS_INVUL, BEGRIPPEN, TAGS,
+    GROUPS, UNITS, PERSONEN, SUBJ, V, MODAAL, BEP, TEKSTEN, ZINNEN, VERVOLG, VERWIJS, VERWIJS_INVUL, BEGRIPPEN, TAGS, WS, WS_NAAM, VERKLEIN, MEERVOUD, GENUS, SAMEN, AFLEID, TEGEN, SYNO, BN, VERWIJS_TEKST,
   });
 })();
