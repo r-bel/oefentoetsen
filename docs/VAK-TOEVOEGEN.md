@@ -71,7 +71,7 @@ van het geslacht), lang? ("fr" = uitspraakknop), na? }`.
 
 ## 5. Na elke wijziging: versie ophogen
 Browsers bewaren de scripts een tijd in hun cache. Verhoog daarom in `index.html` overal `?v=…` (bv. `?v=2` → `?v=3`),
-zodat iedereen meteen de nieuwe versie krijgt en kern en vakken nooit door elkaar lopen.
+zodat iedereen meteen de nieuwe versie krijgt en kern en vakken nooit door elkaar lopen. Pas ook de zichtbare versie onderaan aan (`<b id="appVersie">v… · datum</b>` in de voettekst), zodat je op elk toestel ziet welke versie geladen is.
 
 ## 6. Voortgang bewaren bij nieuwe versies
 De voortgang staat in de browser van de leerling (localStorage, sleutel `oefentoetsen-v1`). Een nieuwe versie van
