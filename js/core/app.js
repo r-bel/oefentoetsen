@@ -565,7 +565,7 @@
     } else if (q.mode === "text" || q.mode === "num") {
       const helpers = q.mode === "num" ? ["−"] : q.helpers || [];
       const keyboard = q.mode === "text" && vak.keyboard && !q.noKeyboard ? `<div class="acc-label">${esc(vak.keyboardLabel || "")}</div><div class="accents">${vak.keyboard.map((a) => `<button type="button" class="acc">${a}</button>`).join("")}</div>` : "";
-      area.innerHTML = `<div class="row-input"><input id="answer" class="answer ${q.short || q.mode === "num" ? "shortans" : ""}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${q.mode === "num" ? "decimal" : "text"}" placeholder="${q.mode === "num" ? "getal" : "Typ je antwoord…"}">${q.unitSuffix ? `<span class="suffix">${esc(q.unitSuffix)}</span>` : ""}</div>` +
+      area.innerHTML = q.long ? `<div class="row-input"><textarea id="answer" class="answer longans" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.ph || "Typ je vertaling…")}"></textarea></div>` + keyboard : `<div class="row-input"><input id="answer" class="answer ${q.short || q.mode === "num" ? "shortans" : ""}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${q.mode === "num" ? "decimal" : "text"}" placeholder="${q.mode === "num" ? "getal" : "Typ je antwoord…"}">${q.unitSuffix ? `<span class="suffix">${esc(q.unitSuffix)}</span>` : ""}</div>` +
         (helpers.length ? `<div class="helpers">${helpers.map((h) => `<button type="button" class="hlp acc">${h}</button>`).join("")}</div>` : "") + keyboard;
       const inp = $("#answer");
       // optioneel: het vak toont wat je typt als wiskunde (bv. 2^-3 → 2⁻³)
@@ -754,7 +754,7 @@
       else if (b.classList.contains("selected")) b.classList.add("wrongopt");
       b.disabled = true;
     });
-    else { $$("#qAnswerArea input").forEach((i) => (i.readOnly = true)); $$("#qAnswerArea .chunk, #qAnswerArea .pick").forEach((b) => (b.disabled = true)); }
+    else { $$("#qAnswerArea input, #qAnswerArea textarea").forEach((i) => (i.readOnly = true)); $$("#qAnswerArea .chunk, #qAnswerArea .pick").forEach((b) => (b.disabled = true)); }
     if (q.mode === "multi" && q.answerSet) $$("#qAnswerArea .pick").forEach((b) => { const ok = q.answerSet.includes(b.dataset.v); if (ok) b.classList.add("right"); else if (b.classList.contains("on")) b.classList.add("wrongopt"); });
     if (q.mode === "grid" && q.answerGrid) $$("#qAnswerArea .pick").forEach((b) => { const ok = q.answerGrid[+b.dataset.r].includes(b.dataset.v); if (ok) b.classList.add("right"); else if (b.classList.contains("on")) b.classList.add("wrongopt"); });
     if (q.mode === "tabel" && r.cellOk) r.cellOk.forEach((c, i) => { const inp = $(`#fld${i}`); if (!inp) return; inp.classList.add(c ? "tok" : "tbad"); if (!c && q.blankAns) inp.insertAdjacentHTML("afterend", `<span class="tsol">${esc(q.blankAns[i])}</span>`); });

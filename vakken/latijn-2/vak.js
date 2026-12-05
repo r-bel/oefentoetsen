@@ -18,7 +18,7 @@
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const uniq = (arr) => [...new Set(arr)];
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const noMacron = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
+  const noMacron = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
   const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.!?:"()…]/g, " ").replace(/\s+/g, " ").trim();
   const lev = (a, b) => {
     if (Math.abs(a.length - b.length) > 2) return 3;
@@ -1292,6 +1292,7 @@
       const n = ok.filter(Boolean).length;
       r = n === ok.length ? { status: "correct", cellOk: ok } : { status: "wrong", tag: q.tag, cellOk: ok, note: `${n} van ${ok.length} vakjes juist. De juiste antwoorden staan in het groen onder de foute vakjes.` };
     }
+    else if (q.check === "vertaalzin") r = vzCheck(given, q);
     else if (q.check === "volg") r = given === q.accepted[0] ? { status: "correct" } : { status: "wrong", tag: q.tag };
     else if (q.check === "vtab") {
       const ok = q.spec.map((x, i) => (x.soort === "la" ? latAll(given[i], x.exp) : nlCell(given[i], x.exp) === "ok"));
@@ -1673,6 +1674,49 @@
     back: ttHtml(t), page: "leerstofoverzicht 1e trimester", label: `volledige tabel: ${t.titel.replace(/<[^>]+>/g, "")}` }));
 
   // ============================================================
+  // LEESTEKSTEN ZIN PER ZIN VERTALEN (data in teksten.js)
+  // Nagekeken: is elk Latijns woord / elke uitdrukking terug te vinden in de vertaling? Volgorde en formulering zijn vrij.
+  // ============================================================
+  const vzNorm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘'`´]/g, "").replace(/[^a-z0-9*~ ]+/g, " ").replace(/\s+/g, " ").trim();
+  function vzPat(tok, pat) {
+    if (pat.endsWith("*")) return tok.startsWith(pat.slice(0, -1));
+    if (pat.endsWith("~")) { const p = pat.slice(0, -1); return tok === p || lev(tok, p) <= (p.length >= 9 ? 2 : 1); }
+    return tok === pat;
+  }
+  function vzKernen(src) {
+    return src.split(";").map((x) => x.trim()).filter(Boolean).map((x) => {
+      const i = x.indexOf("="), hulp = x[0] === "!", la = x.slice(hulp ? 1 : 0, i).trim();
+      const alts = x.slice(i + 1).split("|").map((a) => vzNorm(a).split(" ").filter(Boolean)).filter((a) => a.length);
+      return { la, alts, hulp, nl: x.slice(i + 1).split("|")[0].replace(/[*~]/g, "").trim() };
+    });
+  }
+  const LT_ITEMS = (I.LEESTEKSTEN || []).flatMap((t) => t.zinnen.map(([la, nl, k], i) => ({ t, i, la, nl, kern: vzKernen(k) })));
+  function vzCheck(given, q) {
+    const toks = vzNorm(given).split(" ").filter(Boolean);
+    const mis = q.kern.filter((k) => !k.alts.some((alt) => alt.every((w) => toks.some((t) => vzPat(t, w)))));
+    const n = q.kern.length, model = `Voorbeeldvertaling: ${q.model}`;
+    if (toks.length < 2) return { status: "wrong", tag: "vertaling" };
+    if (!mis.length) return { status: "correct", note: `Alle ${n} woorden en uitdrukkingen teruggevonden. ${model}` };
+    const lijst = mis.map((k) => `${k.la} (${k.nl})`).join(", ");
+    if (mis.length === 1 && n >= 5) return { status: "partial", tag: "vertaling", note: `${n - 1} van ${n} teruggevonden. Niet teruggevonden: ${lijst}.` };
+    return { status: "wrong", tag: "vertaling", note: `${n - mis.length} van ${n} woorden/uitdrukkingen teruggevonden. Niet (juist) teruggevonden: ${lijst}.` };
+  }
+  (I.LEESTEKSTEN || []).forEach((T) => {
+    const its = LT_ITEMS.filter((x) => x.t === T);
+    unit({ id: `vz_${T.id}`, group: "L", noRange: true, label: `${T.titel} (${T.nl}): zin per zin vertalen`, page: `leestekst ${T.titel}`,
+      rule: "Vertaal vrij, maar laat geen enkel woord weg: elk Latijns woord of elke uitdrukking moet in je vertaling terug te vinden zijn. Let op de tijd van de werkwoorden (perfectum in een verhaal = OVT: 'ze bouwden'; imperfectum = 'ze wachtten'; praesens = 'ze glijden').",
+      items: () => its,
+      gen(level, it) {
+        const hulp = level === "easy" ? it.kern.filter((k) => k.hulp).map((k) => `${k.la} = ${k.nl}`) : [];
+        return base(this, { mode: "text", long: true, noKeyboard: true, check: "vertaalzin", instruction: `Vertaal deze zin uit <i>${esc(T.titel)}</i> naar het Nederlands <small>(zin ${it.i + 1} van ${T.zinnen.length})</small>`,
+          prompt: esc(it.la), promptClass: "latin", hint: hulp.length ? `hulp: ${hulp.join(" · ")}` : "", kern: it.kern, model: it.nl,
+          answerShown: `${esc(it.nl)} <small>(voorbeeld; een andere formulering mag)</small>`, tag: "vertaling", key: `tvz${T.id}:${it.i}`, itemLabel: `${T.titel} zin ${it.i + 1}: ${it.la.slice(0, 60)}` });
+      },
+      byKey(rest) { return its.find((x) => x.i === +rest); } });
+    KEY_UNIT[`tvz${T.id}`] = `vz_${T.id}`;
+  });
+
+  // ============================================================
   // CAPUT-GROEPEN (leerwerkboek): per caput woordenschat en grammatica
   // De onderdelen hergebruiken de generatoren hierboven, beperkt tot de woorden en de leerstof van dat caput.
   // ============================================================
@@ -1760,7 +1804,7 @@
   // ============================================================
   // KAARTEN (studiemodule): eerst de betekenis, pas daarna de middenkolom
   // ============================================================
-  const KAART_UNITS = ["t_naam", "p_tabel", "vertalen", "midden", "regels", ...[1, 2, 3].flatMap((c) => [`c${c}_vertalen`, `c${c}_midden`, `c${c}_kennog`, `c${c}_regels`])];
+  const KAART_UNITS = ["t_naam", ...(I.LEESTEKSTEN || []).map((t) => `vz_${t.id}`), "p_tabel", "vertalen", "midden", "regels", ...[1, 2, 3].flatMap((c) => [`c${c}_vertalen`, `c${c}_midden`, `c${c}_kennog`, `c${c}_regels`])];
   const ptab = (head1, rows) => `<table class="ptab"><tr>${head1.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="latin">${esc(c)}</td>` : `<th>${c}</th>`)).join("")}</tr>`).join("")}</table>`;
   const PERS_RIJ = ["1ste p. enk.", "2de p. enk.", "3de p. enk.", "1ste p. mv.", "2de p. mv.", "3de p. mv."];
   const wwModels = () => Object.values(G.MODEL_WW).map((inf) => WOORDEN.find((x) => x.soort === "ww" && head(x.la) === inf)).filter(Boolean);
@@ -1838,6 +1882,7 @@
     if (sel.includes("regels")) grammarCards().forEach(add);
     if (sel.includes("p_tabel")) ovCards().forEach(add);
     if (sel.includes("t_naam")) ttCards().forEach(add);
+    LT_ITEMS.forEach((it) => { if (sel.includes(`vz_${it.t.id}`)) add({ key: `tvz${it.t.id}:${it.i}`, unit: `vz_${it.t.id}`, soort: "Vertaling", ask: "Vertaal deze zin", front: esc(it.la), frontCls: "latin", back: esc(it.nl), page: `leestekst ${it.t.titel}`, label: `${it.t.titel} zin ${it.i + 1}` }); });
     return out;
   }
 
@@ -1848,6 +1893,7 @@
     id: "latijn-2", vak: I.vak, icon: I.icon, theme: I.theme, titel: I.titel, klas: I.klas, bron: I.bron,
     groups: [
       ...CAPUT_GROUPS,
+      { id: "L", short: "leesteksten vertalen", titel: "📜 Leesteksten vertalen – zin per zin (Iphigenia · het houten paard)", p: "" },
       { id: "T", short: "leerstofoverzicht 1e trimester", titel: "📋 Leerstofoverzicht 1e trimester – lege tabellen invullen, weetjes en leesteksten", p: "" },
       { id: "P", short: "voornaamwoorden (overzicht)", titel: "🎯 Persoonlijk en bezittelijk voornaamwoord – overzicht (perfect kennen, invuloefeningen)", p: "" },
       { id: "W", short: "woordenreeks", titel: "🔢 Woordenreeks volgens nummer (alle capita) – bereik: zie 'Welke woorden?'", p: "", closed: true },
@@ -1860,6 +1906,7 @@
     quick: [
       { label: "Alles", select: () => true },
       ...[1, 2, 3].map((c) => ({ label: `📘 Caput ${c}`, select: (u) => u.group === `C${c}W` || u.group === `C${c}G` })),
+      { label: "📜 Leesteksten vertalen (zin per zin)", select: (u) => u.group === "L" },
       { label: "📋 Leerstofoverzicht 1e trimester (alles)", select: (u) => u.group === "T" || u.id === "p_tabblanco" },
       { label: "📋 Lege tabellen invullen", select: (u) => ["t_naam", "t_aanw", "t_ww", "t_woord", "p_tabblanco"].includes(u.id) },
       { label: "🎯 Voornaamwoorden: overzicht (perfect)", select: (u) => u.group === "P" },

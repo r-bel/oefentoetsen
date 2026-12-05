@@ -975,6 +975,7 @@
     voornaamwoorden: { title: "Voornaamwoorden", short: "voornaamwoorden", advice: "Herhaal de tabellen (leerkaarten 'Tabel') en let op reflexief (sē, suus = verwijst naar het onderwerp) of niet (eum, eius).", page: "" },
     regels: { title: "Regels en begrippen", short: "regels", advice: "Herhaal de leerkaarten 'Regel' in de studiemodule.", page: "" },
     inhoud: { title: "Inhoud van de leesteksten", short: "leesteksten", advice: "Lees de vertaling van de leesteksten nog eens en vertel het verhaal in je eigen woorden.", page: "" },
+    vertaling: { title: "Zinnen vertalen", short: "vertaling", advice: "Lees de leestekst opnieuw met de vertaling ernaast en let op woorden die je wegliet of verkeerd vertaalde.", page: "" },
     vervoeging: { title: "Vervoeging herkennen", short: "vervoeging", advice: "Kijk naar de infinitief én de 1e persoon: -āre = 1e, -ēre/~eō = 2e, -ere/~ō = 3e, -ere/~iō = 3e op -iō, -īre/~iō = 4e. Samenstellingen van esse, īre, ferre zijn onregelmatig.", page: "" },
     woordvorming: { title: "Woordvorming", short: "woordvorming", advice: "-tor/-sor = de persoon die handelt, -or = de handeling, -ium = het resultaat. ad- = naar, (tot) bij; ab- = weg van; trā(ns)- = over.", page: "" },
     naamval: { title: "Werkwoorden met datief", short: "naamval", advice: "Let op '+ dat.' in de woordenlijst: crēdere, accēdere, adesse, placēre … worden met een datief gebruikt.", page: "" },
