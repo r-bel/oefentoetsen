@@ -583,3 +583,8 @@ table.woordtab td.hist { letter-spacing: 1px; white-space: nowrap; }
 .hok { color: #22c55e; } .hko { color: #ef4444; }
 .densbar { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: rgba(148,163,184,.25); vertical-align: middle; overflow: hidden; }
 .densbar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); }
+/* lege tabellen (leerstofoverzicht): rijkoppen mogen afbreken, uitleg klein en gewoon */
+table.vtab tr > th:first-child { white-space: normal; max-width: 9.5em; }
+table.vtab th small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: .72rem; color: #94a3b8; line-height: 1.25; }
+table.vtab input.tcell.lb { width: 4.6em; }
+table.vtab input.tcell.mid { width: 6.6em; }

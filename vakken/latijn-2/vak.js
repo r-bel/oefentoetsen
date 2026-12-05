@@ -1287,6 +1287,12 @@
     else if (q.check === "mid") r = checkMid(given, q, level);
     else if (q.check === "form") r = formResult(bestOf(given, q.accepted), q.accepted[0], q.tag);
     else if (q.check === "ovnl") { const x = nlCell(given, q.nlAcc); r = x === "ok" ? { status: "correct" } : x === "spelling" ? { status: "spelling", tag: "spelling" } : { status: "wrong", tag: q.tag }; }
+    else if (q.check === "ttab") {
+      const ok = q.spec.map((p, i) => ttOk(given[i], p));
+      const n = ok.filter(Boolean).length;
+      r = n === ok.length ? { status: "correct", cellOk: ok } : { status: "wrong", tag: q.tag, cellOk: ok, note: `${n} van ${ok.length} vakjes juist. De juiste antwoorden staan in het groen onder de foute vakjes.` };
+    }
+    else if (q.check === "volg") r = given === q.accepted[0] ? { status: "correct" } : { status: "wrong", tag: q.tag };
     else if (q.check === "vtab") {
       const ok = q.spec.map((x, i) => (x.soort === "la" ? latAll(given[i], x.exp) : nlCell(given[i], x.exp) === "ok"));
       const n = ok.filter(Boolean).length;
@@ -1535,6 +1541,138 @@
   ];
 
   // ============================================================
+  // LEGE TABELLEN – leerstofoverzicht 1e trimester (data in tabellen.js)
+  // Elke tabel wordt getoond zoals op het overzicht; een deel van de vakjes (of alles) is leeg.
+  // ============================================================
+  const TB = I.TABELLEN;
+  const LB_ALIAS = { nominatief: "nom", n: "nom", accusatief: "acc", genitief: "gen", datief: "dat", ablatief: "abl", vocatief: "voc",
+    mannelijk: "m", vrouwelijk: "v", onzijdig: "o", f: "v", onderwerp: "o", hv: "hp", aanspreking: "aanspreking", aanspr: "aanspreking",
+    perf: "perfectum", imperf: "imperfectum", impf: "imperfectum", praes: "praesens", "x": "geen" };
+  const LB_ZIN = [[/lijdend voorwerp/g, "lv"], [/meewerkend voorwerp/g, "mv"], [/bijvoeglijke bepaling/g, "bvb"], [/bijwoordelijke bepaling/g, "bwb"], [/naamwoordelijk deel/g, "nwd"],
+    [/handelende? (persoon|voorwerp)/g, "hp"], [/historisch praesens/g, "praesens"]];
+  // één invulvakje ontleden
+  function ttPart(src) {
+    let s = src.trim(), hardOnly = false;
+    if (s[0] === "!") { hardOnly = true; s = s.slice(1); }
+    let toon = null; const k = s.indexOf("»"); if (k >= 0) { toon = s.slice(k + 1).trim(); s = s.slice(0, k).trim(); }
+    let kind = "la"; const m = /^(nl|lb|kw):/.exec(s); if (m) { kind = m[1]; s = s.slice(m[0].length); }
+    if (kind === "nl" || kind === "kw") { const alts = s.split("|").map((x) => x.trim()); if (kind === "nl") alts.push(...alts.flatMap((a) => a.split(",").map((x) => x.trim()))); return { kind, alts: uniq(alts), toon: toon || alts.join(", "), hardOnly }; }
+    const opt = [...s.matchAll(/\(([^)]*)\)/g)].flatMap((x) => x[1].split(/[\s\/]+/)).filter(Boolean).map((x) => x.toLowerCase());
+    const slots = s.replace(/\([^)]*\)/g, " ").split("/").map((x) => x.trim()).filter(Boolean).map((x) => x.split("|").map((y) => y.trim().toLowerCase()));
+    return { kind, slots, opt, toon: toon || s.replace(/\s*\|\s*/g, "/").replace(/\s*\/\s*/g, "/"), hardOnly };
+  }
+  // cel = { fix } of { parts: [...] }
+  function ttCell(c) {
+    const span = c && c.span, s = typeof c === "string" ? c : c.s;
+    if (s[0] === "=") return { span, fix: s.slice(1) };
+    return { span, parts: s.split(" & ").map((p) => (p.trim()[0] === "=" ? { fix: p.trim().slice(1) } : ttPart(p))) };
+  }
+  const ttTok = (given, lb) => {
+    let g = String(given || "").toLowerCase().replace(/\((\p{L}+)\)(?=\p{L})/gu, "$1");
+    if (lb) LB_ZIN.forEach(([re, v]) => { g = g.replace(re, v); });
+    return g.split(/[\s,\/;()+!.?:]+/).map((t) => t.replace(/-/g, "")).filter((t) => t && t !== "of" && t !== "en").map((t) => (lb ? LB_ALIAS[t] || t : t));
+  };
+  function ttOk(given, p) {
+    const g = String(given || "").trim();
+    if (!g) return false;
+    if (p.kind === "nl") {
+      const ok1 = (x) => { const r = nlCell(x, p.alts); return r === "ok" || r === "spelling"; };
+      if (ok1(g)) return true;
+      const stukken = g.split(/[,;\/·]+|\s+of\s+/).map((x) => x.trim()).filter(Boolean);
+      return stukken.length > 1 && stukken.every(ok1);
+    }
+    if (p.kind === "kw") { const n = norm(g); return p.alts.some((a) => n.includes(a.toLowerCase())); }
+    const lb = p.kind === "lb", eq = (t, a) => (lb ? t === a : ["ok", "macron"].includes(bestOf(t, [a])));
+    // één vorm (ook met spatie, bv. nōn vīs): het geheel vergelijken
+    if (!lb && p.slots.length === 1 && p.slots[0].some((a) => ["ok", "macron"].includes(bestOf(g.replace(/-/g, "").replace(/[()]/g, ""), [a])))) return true;
+    let toks = ttTok(g, lb);
+    if (lb && !toks.length) toks = ["geen"];
+    const used = new Set();
+    for (const slot of p.slots) {
+      const i = toks.findIndex((t, j) => !used.has(j) && slot.some((a) => eq(t, a)));
+      if (i < 0) return false;
+      used.add(i);
+    }
+    const extra = p.slots.flat().concat(p.opt);
+    return toks.every((t, j) => used.has(j) || extra.some((a) => eq(t, a)));
+  }
+  const ttRows = (t) => t.rows.map((r) => ({ th: r.th, cells: r.cells.map(ttCell) }));
+  const ttCls = (p, wide) => (p.kind === "nl" || p.kind === "kw" ? "nl wide" : p.kind === "lb" ? "lb" : "latin") + (wide ? " mid" : "");
+  function ttHtml(t) {
+    const head = (t.head || []).map((r) => `<tr>${r.map((c) => `<th${c.span ? ` colspan="${c.span}"` : ""}>${c.h}</th>`).join("")}</tr>`).join("");
+    return `<div class="vtabwrap"><table class="vtab">${head}${ttRows(t).map((r) => `<tr><th>${r.th}</th>${r.cells.map((c) => `<td${c.span ? ` colspan="${c.span}"` : ""}>${(c.parts || [c]).map((p) => `<span class="tfix ${p.kind === "nl" || p.kind === "kw" ? "nl" : "latin"}">${p.fix !== undefined ? esc(p.fix) || "&nbsp;" : esc(p.toon)}</span>`).join("")}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  }
+  const TT_FRAC = { easy: 0.35, normal: 0.65, hard: 1 };
+  function ttGen(u, level, t, pre) {
+    const rws = ttRows(t), all = rws.flatMap((r) => r.cells.flatMap((c) => (c.parts || []).filter((p) => p.fix === undefined)));
+    const kanLeeg = all.filter((p) => !p.hardOnly || level === "hard");
+    const kies = new Set(shuffle(kanLeeg).slice(0, Math.max(1, Math.round(kanLeeg.length * TT_FRAC[level]))));
+    const spec = [];
+    const out = rws.map((r) => ({ th: r.th, cells: r.cells.map((c) => ({ span: c.span, parts: (c.parts || [c]).map((p) => {
+      if (p.fix !== undefined) return { t: p.fix, cls: "latin" };
+      if (!kies.has(p)) return { t: p.toon, cls: p.kind === "nl" || p.kind === "kw" ? "nl" : "latin" };
+      spec.push(p);
+      const ph = c.parts.length > 1 ? (c.parts.indexOf(p) === 0 ? "act." : "pass.") : p.kind === "nl" ? "vertaling" : p.slots && p.slots.length > 1 ? "…/…" : "";
+      return { blank: spec.length - 1, cls: ttCls(p, t.wide), ph };
+    }) })) }));
+    return base(u, { mode: "tabel", check: "ttab", instruction: `Vul de lege vakjes in: <b>${t.titel}</b>`, prompt: "",
+      tabel: { head: t.head, rows: out }, nBlank: spec.length, spec, blankAns: spec.map((p) => p.toon),
+      answerShown: spec.length <= 3 ? spec.map((p) => esc(p.toon)).join(" · ") : "zie de groene antwoorden in de tabel",
+      tag: u.tag || "tabel", key: `${pre}:${t.id}`, itemLabel: `tabel: ${t.titel.replace(/<[^>]+>/g, "")}` });
+  }
+  const TT_UNITS = [];
+  function ttUnit(o) {
+    const u = unit({ group: "T", noRange: true, ...o, items: (s) => o.list(s),
+      gen(level, t) { return ttGen(this, level, t, o.pre); },
+      byKey(rest) { return o.all.find((t) => t.id === rest); } });
+    KEY_UNIT[o.pre] = o.id; TT_UNITS.push(u);
+    return u;
+  }
+  const wwT = (s) => (t) => !t.tijd || tijdOk(s, t.tijd);
+  ttUnit({ id: "t_naam", pre: "ttn", label: "Tabellen: woordenlijst-overzicht, klassen 1-2-3 (uitgangen), naamval–functie–rol", page: "leerstofoverzicht 1e trimester", tag: "vormen",
+    rule: "1e klasse: avus/rosa/dōnum · 2e klasse: WL-em-is-ī-e/ī · ēs-ēs-(i)um-ibus-ibus · 3e klasse: fructus (us um ūs uī ū) en rēs (ēs em eī eī ē). Naamval → functie: nom. O/NWD · acc. LV/BWB · gen. BVB · dat. MV · abl. BWB · voc. aanspreking.",
+    all: TB.NAAM, list: () => TB.NAAM });
+  ttUnit({ id: "t_aanw", pre: "tta", label: "Tabellen: aanwijzende voornaamwoorden (hic, ille, iste, is, īdem, ipse)", page: "leerstofoverzicht 1e trimester", tag: "voornaamwoorden",
+    rule: "Let op de geel gemarkeerde vormen: gen. enk. -ius (huius, illīus, istīus, eius, eiusdem, ipsīus) en dat. enk. -ī (huic, illī, istī, eī, eīdem, ipsī) zijn voor de drie geslachten gelijk. Acc. hunc/hanc, eundem/eandem, gen. mv. eōrundem/eārundem.",
+    all: TB.VNW, list: () => TB.VNW });
+  const TT_WW = [...TB.REG, ...TB.ONR, ...TB.EXTRA_WW];
+  ttUnit({ id: "t_ww", pre: "ttw", label: "Tabellen: werkwoorden (praesens, imperfectum, futurum, perfectum; regelmatig en onregelmatig)", page: "leerstofoverzicht 1e trimester", tag: "vormen_ww",
+    rule: "Praesens: stam + o/m, s, t, mus, tis, nt (pass. or/r, ris, tur, mur, minī, ntur). Imperfectum: -ba- / -ēba- (eram, poteram, ībam). Futurum: amā-b-ō, monē-b-ō · teg-a-m, teg-ē-s (erō, poterō, ībō, fīam, feram, volam). Perfectum: amāv-ī … amāv-ērunt · amātus, a, um sum …",
+    all: TT_WW, list: (s) => TT_WW.filter(wwT(s)) });
+  ttUnit({ id: "t_woord", pre: "ttv", label: "Tabel: woordenlijst 3e klasse (vultus … fidēs, spēs)", page: "woordenlijst 3e klasse", tag: "betekenis",
+    rule: "Model fructus: vultus, senātus, currus, magistrātus, domus, manus, cursus, exercitus · model rēs: fidēs, faciēs, spēs, rēs.",
+    all: TB.WOORD, list: () => TB.WOORD });
+  ttUnit({ id: "t_troia", pre: "ttt", label: "Oefening leestekst houten paard: naamval–functie–rol en gebruik van de tijd (tabel)", page: "oefeningen bij de leestekst", tag: "functies",
+    rule: "Bepaal eerst de naamval, dan de functie (nom. O · acc. LV/BWB · gen. BVB · dat. MV · abl. BWB) en bij een BWB de rol. Tijden: perfectum verhalend (acties) of mededelend (tussen aanhalingstekens) · imperfectum = beschrijving, duur, herhaling, gewoonte · praesens in een verhaal = historisch praesens. Typ bij 'rol' een / als er geen rol is.",
+    all: TB.TROIA, list: () => TB.TROIA });
+  // weetjes (meerkeuze)
+  const WEET = TB.WEETJES.map(([id, vraag, antw, ...fout]) => ({ id, vraag, antw, fout }));
+  unit({ id: "t_weetjes", group: "T", noRange: true, label: "Weetjes bij de tabellen + gebruik van de tijden + stappenplan", page: "leerstofoverzicht 1e trimester",
+    rule: "Lees de opmerkingen naast de tabellen, het blad 'gebruik van de tijden' en het stappenplan werkwoorden vertalen en determineren.",
+    items: () => WEET,
+    gen(level, it) {
+      const opts = shuffle([it.antw, ...it.fout.slice(0, level === "easy" ? 2 : 3)]);
+      return base(this, { mode: "mc", instruction: it.vraag, prompt: "", options: opts.map((o) => ({ v: o, html: o })), answer: it.antw, answerShown: it.antw, tag: "regels", key: `ttr:${it.id}`, itemLabel: `weetje: ${it.vraag.replace(/<[^>]+>/g, "")}` });
+    },
+    byKey(rest) { return WEET.find((x) => x.id === rest); } });
+  KEY_UNIT.ttr = "t_weetjes";
+  // leesteksten: inhoud
+  const LEES = [...TB.LEES.map(([id, tekst, vraag, antw, ...fout]) => ({ id, tekst, vraag, antw, fout })), ...Object.keys(TB.LEES_VOLG).map((id) => ({ id: "volg_" + id, volg: TB.LEES_VOLG[id], tekst: id === "tr" ? "het houten paard" : "Iphigenia" }))];
+  unit({ id: "t_lees", group: "T", noRange: true, label: "Leesteksten: inhoud (Iphigenia · het houten paard)", page: "vertaling leesteksten",
+    rule: "Ken het verhaal van de leesteksten: wie, wat, waarom en in welke volgorde.",
+    items: () => LEES,
+    gen(level, it) {
+      if (it.volg) return base(this, { mode: "order", instruction: `Zet de gebeurtenissen van <b>${it.tekst}</b> in de juiste volgorde.`, prompt: "", chunks: shuffle(it.volg), check: "volg", accepted: [it.volg.join(" ")], orderPh: "… tik de gebeurtenissen in de juiste volgorde …",
+        answerShown: it.volg.map((x, i) => `${i + 1}. ${esc(x)}`).join("<br>"), tag: "inhoud", key: `ttl:${it.id}`, itemLabel: `volgorde: ${it.tekst}` });
+      const opts = shuffle([it.antw, ...it.fout.slice(0, level === "easy" ? 2 : 3)]);
+      return base(this, { mode: "mc", instruction: `<small>${esc(it.tekst)}</small><br>${esc(it.vraag)}`, prompt: "", options: opts.map((o) => ({ v: o, html: esc(o) })), answer: it.antw, answerShown: esc(it.antw), tag: "inhoud", key: `ttl:${it.id}`, itemLabel: `${it.tekst}: ${it.vraag}` });
+    },
+    byKey(rest) { return LEES.find((x) => x.id === rest); } });
+  KEY_UNIT.ttl = "t_lees";
+  const ttCards = () => [...TB.NAAM, ...TB.VNW, ...TT_WW, ...TB.WOORD].map((t) => ({ key: `tt:${t.id}`, unit: "t_naam", soort: "Tabel (overzicht)", ask: "Schrijf de volledige tabel op en controleer", front: t.titel, frontCls: "",
+    back: ttHtml(t), page: "leerstofoverzicht 1e trimester", label: `volledige tabel: ${t.titel.replace(/<[^>]+>/g, "")}` }));
+
+  // ============================================================
   // CAPUT-GROEPEN (leerwerkboek): per caput woordenschat en grammatica
   // De onderdelen hergebruiken de generatoren hierboven, beperkt tot de woorden en de leerstof van dat caput.
   // ============================================================
@@ -1622,7 +1760,7 @@
   // ============================================================
   // KAARTEN (studiemodule): eerst de betekenis, pas daarna de middenkolom
   // ============================================================
-  const KAART_UNITS = ["p_tabel", "vertalen", "midden", "regels", ...[1, 2, 3].flatMap((c) => [`c${c}_vertalen`, `c${c}_midden`, `c${c}_kennog`, `c${c}_regels`])];
+  const KAART_UNITS = ["t_naam", "p_tabel", "vertalen", "midden", "regels", ...[1, 2, 3].flatMap((c) => [`c${c}_vertalen`, `c${c}_midden`, `c${c}_kennog`, `c${c}_regels`])];
   const ptab = (head1, rows) => `<table class="ptab"><tr>${head1.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="latin">${esc(c)}</td>` : `<th>${c}</th>`)).join("")}</tr>`).join("")}</table>`;
   const PERS_RIJ = ["1ste p. enk.", "2de p. enk.", "3de p. enk.", "1ste p. mv.", "2de p. mv.", "3de p. mv."];
   const wwModels = () => Object.values(G.MODEL_WW).map((inf) => WOORDEN.find((x) => x.soort === "ww" && head(x.la) === inf)).filter(Boolean);
@@ -1699,6 +1837,7 @@
     });
     if (sel.includes("regels")) grammarCards().forEach(add);
     if (sel.includes("p_tabel")) ovCards().forEach(add);
+    if (sel.includes("t_naam")) ttCards().forEach(add);
     return out;
   }
 
@@ -1709,6 +1848,7 @@
     id: "latijn-2", vak: I.vak, icon: I.icon, theme: I.theme, titel: I.titel, klas: I.klas, bron: I.bron,
     groups: [
       ...CAPUT_GROUPS,
+      { id: "T", short: "leerstofoverzicht 1e trimester", titel: "📋 Leerstofoverzicht 1e trimester – lege tabellen invullen, weetjes en leesteksten", p: "" },
       { id: "P", short: "voornaamwoorden (overzicht)", titel: "🎯 Persoonlijk en bezittelijk voornaamwoord – overzicht (perfect kennen, invuloefeningen)", p: "" },
       { id: "W", short: "woordenreeks", titel: "🔢 Woordenreeks volgens nummer (alle capita) – bereik: zie 'Welke woorden?'", p: "", closed: true },
       { id: "N", short: "naamwoorden", titel: "Alle capita – substantieven en adjectieven (klassen)", p: "", closed: true },
@@ -1720,6 +1860,8 @@
     quick: [
       { label: "Alles", select: () => true },
       ...[1, 2, 3].map((c) => ({ label: `📘 Caput ${c}`, select: (u) => u.group === `C${c}W` || u.group === `C${c}G` })),
+      { label: "📋 Leerstofoverzicht 1e trimester (alles)", select: (u) => u.group === "T" || u.id === "p_tabblanco" },
+      { label: "📋 Lege tabellen invullen", select: (u) => ["t_naam", "t_aanw", "t_ww", "t_woord", "p_tabblanco"].includes(u.id) },
       { label: "🎯 Voornaamwoorden: overzicht (perfect)", select: (u) => u.group === "P" },
       { label: "📖 Woordenschat caput 1-3", select: (u) => /^C\dW$/.test(u.group) },
       { label: "🧩 Grammatica caput 1-3", select: (u) => /^C\dG$/.test(u.group) },
