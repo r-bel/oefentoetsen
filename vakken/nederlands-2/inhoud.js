@@ -144,6 +144,16 @@
     koppelteken: { title: "Koppelteken", short: "koppelteken", advice: "Koppelteken in samenstellingen met klinkerbotsing (zee-egel), bij letters/cijfers (cd-speler), aardrijkskundige namen, Sint-, ex-, gelijkwaardige delen, reeksen en om herhaling te vermijden.", page: "50" },
     bijwoord: { title: "Het bijwoord", short: "bijwoord", advice: "Een bijwoord zegt iets over een werkwoord, bijvoeglijk naamwoord, ander bijwoord, telwoord of de hele zin – niet over een zelfstandig naamwoord.", page: "62" },
     taalschat: { title: "Taalschat", short: "taalschat", advice: "Herhaal de synoniemen, de werkwoorden voor 'vragen' en de uitdrukkingen (leerkaarten).", page: "66-69" },
+    luisteren: { title: "Luisterstrategieën", short: "luisteren", advice: "Oriënterend, voorspellend, globaal, zoekend, intensief, genietend, kritisch: kies volgens je luisterdoel.", page: "77-78" },
+    communicatie: { title: "Communicatieschema", short: "communicatie", advice: "Zender, ontvanger, boodschap, doel, kanaal en context.", page: "82" },
+    telefoneren: { title: "Telefoneren", short: "telefoneren", advice: "Voorbereiden, beleefd starten met je naam (onbekende), betrokken blijven, beleefd afsluiten.", page: "84-86" },
+    inlichtingen: { title: "Inlichtingen vragen en geven", short: "inlichtingen", advice: "Duidelijke vraag, gepast register, gestructureerd antwoord, ik-boodschap, bedanken.", page: "90" },
+    notities: { title: "Notities nemen", short: "notities", advice: "Kernwoorden, titel, W-vragen, afkortingen en pijlen; kort maar volledig.", page: "91" },
+    taalvariant: { title: "Taalregisters en taalvarianten", short: "taalvarianten", advice: "Formeel/informeel · standaardtaal, tussentaal ('ge', 'goe') en dialect.", page: "95-98" },
+    homoniem: { title: "Homoniemen en homofonen", short: "homoniemen", advice: "Kijk naar de context. Homofonen: ligt/licht, zei/zij, lijdt/leidt, pijl/peil, grote/grootte, ijs/eis, rouw/rauw.", page: "101-104" },
+    verwijzen: { title: "Verwijzen met voornaamwoorden", short: "verwijzen", advice: "Deze/dit dichtbij, die/dat veraf · onbepaald: iemand, niets, men … · wederkerend: me, je, zich, ons · mannelijk → hij/hem, vrouwelijk → zij/haar.", page: "109-111" },
+    henhun: { title: "Hen of hun", short: "hen/hun", advice: "Hun = 'aan/voor hen' of 'van hen'. In alle andere gevallen: hen.", page: "111" },
+    bwb: { title: "De bijwoordelijke bepaling", short: "BWB", advice: "Vraag Wanneer? (tijd), Waar? (plaats), Hoe? (wijze), Waarom? (reden). Een BWB kun je weglaten.", page: "116" },
     fout: { title: "Fout", short: "fout", advice: "", page: "" },
   };
 

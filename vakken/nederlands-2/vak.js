@@ -475,6 +475,302 @@
   });
 
   // ============================================================
+  // DEEL 2 "Aan de lijn" (p.76-128) – data in deel2.js
+  // ============================================================
+  const markB = (z) => esc(z.replace(/ \/ /g, " ")).replace(/\[([^\]]+)\]/, "<mark>$1</mark>");
+  const plainB = (z) => z.replace(/\[([^\]]+)\]/g, "$1").replace(/ \/ /g, " ");
+  const gap = (z) => esc(z).replace("___", "<b>_____</b>");
+  const jf = (u, x, i, pre, tag) => base(u, { mode: "mc", instruction: "Juist of fout?", prompt: esc(x[0]), options: [{ v: "j", html: "✔ juist" }, { v: "f", html: "✘ fout" }], answer: x[1] ? "j" : "f",
+    answerShown: `${x[1] ? "juist" : "fout"} <small>(${esc(x[2])})</small>`, key: `${pre}:${i}`, itemLabel: x[0], tag });
+  const STRAT_NM = Object.fromEntries(D.STRAT.map((s) => [s.id, s.naam]));
+
+  // ---------- les 1: luisterstrategieën ----------
+  unit({
+    id: "d2_strat_def", group: "D2L1", label: "Welke luisterstrategie hoort bij de omschrijving?", page: "77-78", pg: [77, 78],
+    rule: "Oriënterend (wie, waarom, voor wie?) · voorspellend (vooraf de inhoud raden) · globaal (hoofdzaken) · zoekend/gericht (antwoord op een vraag) · intensief (alles, ook details; kernwoorden) · genietend (ontspannen) · kritisch (oordeel, feiten en meningen).",
+    items: () => D.STRAT.flatMap((x, i) => [{ x, i: i * 2, t: "def" }, { x, i: i * 2 + 1, t: "naam" }]),
+    gen(level, { x, i, t }) {
+      if (t === "def") return mc(base(this, { instruction: "Welke luisterstrategie wordt hier omschreven?", prompt: esc(x.def), answerShown: esc(x.naam), key: `d2sd:${i}`, itemLabel: `${x.naam}`, tag: "luisteren" }), x.naam, D.STRAT.map((s) => s.naam), level);
+      return mc(base(this, { instruction: `Wat doe je bij <b>${esc(x.naam)}</b>?`, prompt: "", answerShown: esc(x.def), key: `d2sd:${i}`, itemLabel: `${x.naam}: ${x.def}`, tag: "luisteren" }), x.def, D.STRAT.map((s) => s.def), level);
+    },
+  });
+  unit({
+    id: "d2_strat_sit", group: "D2L1", label: "Kies de meest passende luisterstrategie bij de situatie", page: "76-80", pg: [76, 80],
+    rule: "Je luisterdoel bepaalt de strategie: om te genieten → genietend · één antwoord zoeken → zoekend · alles onthouden → intensief · waarover gaat het → globaal · klopt het? → kritisch · wie en voor wie → oriënterend · vooraf raden → voorspellend.",
+    items: items(D.STRAT_SIT),
+    gen(level, { x, i }) {
+      return mc(base(this, { instruction: "Welke luisterstrategie past het best?", prompt: esc(x[0]), answerShown: esc(STRAT_NM[x[1]]), key: `d2ss:${i}`, itemLabel: `${x[0]} → ${STRAT_NM[x[1]]}`, tag: "luisteren" }), STRAT_NM[x[1]], D.STRAT.map((s) => s.naam), level);
+    },
+  });
+  unit({
+    id: "d2_tips", group: "D2L1", label: "Luistertips: voor, tijdens of na het luisteren?", page: "78", pg: [78, 78],
+    rule: "Voor: zorg dat je goed kunt horen, concentreer je, pen klaar, geen storende geluiden, rechtop zitten. Tijdens: lichaamstaal, kernwoorden, hoofdgedachte, actief meeluisteren, kijk naar de spreker. Na: nog eens luisteren om te controleren, notities vervolledigen.",
+    items: items(D.LUISTER_TIPS),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Wanneer pas je deze tip toe?", prompt: esc(x[0]), options: [["voor", "voor het luisteren"], ["tijdens", "tijdens het luisteren"], ["na", "na het luisteren"]].map(([v, h]) => ({ v, html: h })), answer: x[1],
+        answerShown: `${x[1]} het luisteren`, key: `d2tp:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "luisteren" });
+    },
+  });
+  const COMM_ITEMS = D.COMM.flatMap((c, ci) => Object.keys(D.COMM_EL).map((k) => ({ c, k, ci })));
+  unit({
+    id: "d2_comm", group: "D2L1", label: "Communicatieschema: zender, ontvanger, boodschap, doel, kanaal", page: "78, 82", pg: [78, 82],
+    rule: "Communicatieschema: de zender (spreker/schrijver) stuurt via een kanaal een boodschap met een doel naar de ontvanger (luisteraar/lezer), in een bepaalde context.",
+    items: () => COMM_ITEMS.map((x, i) => ({ x, i })),
+    gen(level, { x, i }) {
+      const right = x.c[x.k], wrong = Object.keys(D.COMM_EL).filter((k) => k !== x.k).map((k) => x.c[k]);
+      return mc(base(this, { instruction: `Wat is <b>${D.COMM_EL[x.k]}</b> in deze situatie?`, prompt: esc(x.c.sit), answerShown: esc(right), key: `d2cm:${i}`, itemLabel: `${D.COMM_EL[x.k]}: ${right}`, tag: "communicatie" }), right, wrong, level);
+    },
+  });
+
+  // ---------- les 2: telefoneren ----------
+  unit({
+    id: "d2_tel_reg", group: "D2L2", label: "Telefoon: met een vriend of met een onbekende?", page: "85-86", pg: [85, 86],
+    rule: "Bij een onbekende start je beleefd met je volledige naam ('Goedemorgen, met Stefan Wilken.') en sluit je beleefd af ('Bedankt, tot ziens.'). Bij een bekende ben je minder formeel ('Hallo, met Stefan.', 'Dáág, tot morgen!').",
+    items: items(D.TEL_REGISTER),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Zeg je dit tegen een vriend of tegen een onbekende?", prompt: esc(x[0]), options: [{ v: "vriend", html: "👫 vriend of bekende" }, { v: "onbekend", html: "👔 onbekende (formeel)" }], answer: x[1],
+        answerShown: x[1] === "vriend" ? "vriend of bekende" : "onbekende", key: `d2tr:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "telefoneren" });
+    },
+  });
+  unit({
+    id: "d2_tel_fase", group: "D2L2", label: "Gesprek starten, onderhouden of afsluiten?", page: "85-86", pg: [85, 86],
+    rule: "Starten: groet + naam. Onderhouden: kleine woordjes ('ja', 'hmm', 'inderdaad') en meteen om uitleg vragen als iets niet duidelijk is. Afsluiten: beleefde afsluiter ('Bedankt, tot ziens').",
+    items: items(D.TEL_FASE),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Gebruik je deze zin bij het starten, onderhouden of afsluiten van een telefoongesprek?", prompt: esc(x[0]),
+        options: [["start", "starten"], ["onderhouden", "onderhouden"], ["afsluiten", "afsluiten"]].map(([v, h]) => ({ v, html: h })), answer: x[1], answerShown: x[1], key: `d2tf:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "telefoneren" });
+    },
+  });
+  const STEL = (les) => D.STELLING_D2.map((x, i) => ({ x, i })).filter((it) => it.x[3] === les);
+  [[2, "D2L2", "82-86", [82, 86], "telefoneren", "Falende communicatie, een telefoongesprek voorbereiden, starten, onderhouden en afsluiten."],
+    [3, "D2L3", "90", [88, 90], "inlichtingen", "Inlichtingen vragen: klaar en duidelijk, gepast taalregister, lichaamstaal, ik-boodschap, bedanken. Inlichtingen geven: gestructureerd (signaalwoorden), niet rond de pot draaien, afronden met 'graag gedaan'."],
+    [4, "D2L4", "91-92", [91, 92], "notities", "Notities: kernwoorden in plaats van volzinnen, titel, structuur met W-vragen, afkortingen, pijlen en symbolen."],
+    [5, "D2L5", "95-98", [95, 98], "taalvariant", "Formeel/informeel register · standaardtaal (voor iedereen, alle situaties) · tussentaal ('ge', 'goe') · dialect (regionaal)."]].forEach(([les, grp, page, pg, tag, rule]) => {
+    unit({ id: `d2_stel${les}`, group: grp, label: "Juist of fout? (theorie)", page, pg, rule, items: () => STEL(les), gen(level, { x, i }) { return jf(this, x, i, `d2st${les}`, tag); } });
+  });
+
+  // ---------- les 3: inlichtingen ----------
+  unit({
+    id: "d2_inlicht", group: "D2L3", label: "Wat is de beste reactie?", page: "88-90", pg: [88, 90],
+    rule: "Stel je vraag klaar en duidelijk, in een gepast register. Geef informatie gestructureerd (eerst, vervolgens …). Kun je niet helpen? Zeg het beleefd met een ik-boodschap. Bedank of rond af met 'graag gedaan'.",
+    items: items(D.INLICHT),
+    gen(level, { x, i }) {
+      return mc(base(this, { instruction: esc(x[0]), prompt: "", answerShown: esc(x[1]), key: `d2il:${i}`, itemLabel: x[0], tag: "inlichtingen" }), x[1], x.slice(2), level);
+    },
+  });
+
+  // ---------- les 4: notities ----------
+  unit({
+    id: "d2_notitie", group: "D2L4", label: "Welke notitie is het best?", page: "91-92", pg: [91, 92],
+    rule: "Goede notities zijn kort (kernwoorden, afkortingen, pijlen) maar volledig: alle belangrijke informatie (wie, wat, wanneer, waar) staat erin.",
+    items: items(D.NOTITIE),
+    gen(level, { x, i }) {
+      return mc(base(this, { instruction: "Je hoort deze boodschap. Welke notitie is het best?", prompt: esc(x[0]), answerShown: esc(x[1]), key: `d2nt:${i}`, itemLabel: x[0], tag: "notities" }), x[1], x.slice(2), level);
+    },
+  });
+
+  // ---------- les 5: taalregisters en taalvarianten ----------
+  unit({
+    id: "d2_register", group: "D2L5", label: "Formeel of informeel taalgebruik?", page: "94-95", pg: [94, 95],
+    rule: "Formeel: met iemand die je niet kent of met een hoger aanzien (geen 'ge'/'gij'), ook in geschreven teksten. Informeel: privé, onder vrienden of familie.",
+    items: items(D.REGISTER_SIT),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Welk taalregister gebruik je in deze situatie?", prompt: esc(x[0]), options: [{ v: "informeel", html: "informeel" }, { v: "formeel", html: "formeel" }], answer: x[1],
+        answerShown: x[1], key: `d2rg:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "taalvariant" });
+    },
+  });
+  const VAR3 = ["standaardtaal", "tussentaal", "dialect"];
+  unit({
+    id: "d2_variant", group: "D2L5", label: "Standaardtaal, tussentaal of dialect?", page: "95-98", pg: [95, 98],
+    rule: "Standaardtaal: woorden uit het woordenboek, verstaanbaar voor iedereen. Tussentaal: 'ge/gij', 'nen', weggevallen eindmedeklinkers ('goe', 'da'). Dialect: streektaal met eigen klanken en woorden.",
+    items: () => [...D.VARIANT_ZIN.map((x, i) => ({ x, i, t: "z" })), ...D.VARIANT_KENMERK.map((x, i) => ({ x, i: 100 + i, t: "k" }))],
+    gen(level, { x, i, t }) {
+      return base(this, { mode: "mc", instruction: t === "z" ? "Welke taalvariant is dit?" : "Bij welke taalvariant hoort dit kenmerk?", prompt: t === "z" ? `<i>${esc(x[0])}</i>` : esc(x[0]),
+        options: VAR3.map((v) => ({ v, html: v })), answer: x[1], answerShown: x[1], key: `d2vr:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "taalvariant" });
+    },
+  });
+
+  // ---------- les 6: homoniemen ----------
+  unit({
+    id: "d2_homoniem", group: "D2L6", label: "Homoniemen: welke betekenis past in de zin?", page: "101", pg: [101, 103],
+    rule: "Homoniemen zien er hetzelfde uit en klinken hetzelfde, maar hebben een andere betekenis. De context (de zin) vertelt welke betekenis bedoeld is.",
+    items: items(D.HOMONIEM),
+    gen(level, { x, i }) {
+      const w = x[0].match(/\[([^\]]+)\]/)[1];
+      return mc(base(this, { instruction: `Wat betekent <b>${esc(w)}</b> in deze zin?`, prompt: markB(x[0]), answerShown: esc(x[1]), key: `d2hm:${i}`, itemLabel: `${plainB(x[0])} → ${x[1]}`, tag: "homoniem" }), x[1], x.slice(2), level);
+    },
+  });
+  unit({
+    id: "d2_raadsel", group: "D2L6", label: "Raadselzinnen: welk homoniem wordt bedoeld?", page: "102-103", pg: [102, 103],
+    rule: "In een raadselzin worden twee betekenissen van hetzelfde woord gecombineerd: een dier na een avondje doordrinken = een kater.",
+    items: items(D.RAADSEL),
+    gen(level, { x, i }) {
+      const q = base(this, { instruction: "Welk homoniem wordt hier raadselachtig omschreven?", prompt: esc(x[0]), answerShown: esc(x[1]), key: `d2rd:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "homoniem" });
+      if (typed(level, 0.5)) return Object.assign(q, { mode: "text", short: true, noKeyboard: true, chk: chkList([x[1]], "homoniem") });
+      return mc(q, x[1], D.RAADSEL.map((r) => r[1]), level);
+    },
+  });
+  unit({
+    id: "d2_homofoon", group: "D2L6", label: "Homofonen: welke schrijfwijze is juist? (ligt/licht, zei/zij …)", page: "104-106", pg: [104, 106],
+    rule: "Homofonen klinken hetzelfde maar schrijf je anders: ligt (liggen) / licht · lag (liggen) / lach · zei (zeggen) / zij · lijdt (lijden) / leidt (leiden) · pijl / peil · grote / grootte · ijs / eis · rouw / rauw · hart / hard. Kijk naar de context.",
+    items: items(D.HOMOFOON),
+    gen(level, { x, i }) {
+      const [, a, b] = x[0].match(/\{([^|]+)\|([^}]+)\}/), zin = x[0].replace(/\{[^}]+\}/, "_____");
+      return base(this, { mode: "mc", instruction: "Welke schrijfwijze is juist?", prompt: esc(zin).replace("_____", "<b>_____</b>"), options: shuffle([a, b]).map((v) => ({ v, html: esc(v) })), answer: a,
+        answerShown: `${esc(a)}${x[1] ? ` <small>(${esc(x[1])})</small>` : ""}`, key: `d2hf:${i}`, itemLabel: x[0].replace(/\{([^|]+)\|[^}]+\}/, "$1"), tag: "homoniem" });
+    },
+  });
+
+  // ---------- les 7: verwijzen met voornaamwoorden ----------
+  unit({
+    id: "d2_aanw", group: "D2L7", label: "Aanwijzend voornaamwoord: deze, dit, die of dat?", page: "108-109", pg: [108, 109],
+    rule: "De-woorden en meervouden: deze (dichtbij, wat je nog zal zeggen) – die (veraf, wat je al gezegd hebt). Het-woorden enkelvoud: dit (dichtbij, nog te zeggen) – dat (veraf, al gezegd).",
+    items: items(D.AANW),
+    gen(level, { x, i }) {
+      const q = base(this, { instruction: "Vul het juiste aanwijzend voornaamwoord in.", prompt: gap(x[0]), answerShown: esc(x[1]), key: `d2aw:${i}`, itemLabel: x[0].replace("___", x[1]), tag: "verwijzen" });
+      if (typed(level, 0.4)) return Object.assign(q, { mode: "text", short: true, noKeyboard: true, chk: chkList([x[1]], "verwijzen") });
+      return Object.assign(q, { mode: "mc", options: ["deze", "dit", "die", "dat"].map((v) => ({ v, html: v })), answer: x[1].toLowerCase() });
+    },
+  });
+  unit({
+    id: "d2_onbep", group: "D2L7", label: "Onbepaald voornaamwoord invullen", page: "109", pg: [109, 112],
+    rule: "Een onbepaald voornaamwoord vervangt een persoon of zaak die niet of onvoldoende bekend is: men, iedereen, alles, iemand, niemand, iets, niets, sommige, enkele, verscheidene …",
+    items: items(D.ONBEP),
+    gen(level, { x, i }) {
+      const q = base(this, { instruction: "Vul het juiste onbepaald voornaamwoord in.", prompt: gap(x[0]), answerShown: esc(x[1]), key: `d2ob:${i}`, itemLabel: x[0].replace("___", x[1]), tag: "verwijzen" });
+      if (typed(level, 0.4)) return Object.assign(q, { mode: "text", short: true, noKeyboard: true, chk: chkList([x[1]], "verwijzen") });
+      return mc(q, x[1], D.ONBEP_LIJST, level);
+    },
+  });
+  unit({
+    id: "d2_wederk", group: "D2L7", label: "Wederkerend voornaamwoord invullen (me, je, zich, ons)", page: "110", pg: [110, 113],
+    rule: "Het wederkerend voornaamwoord verwijst naar het onderwerp: ik verveel me/mij · jij verveelt je · u verveelt u/zich · hij/zij/het verveelt zich · wij vervelen ons · jullie vervelen je · zij vervelen zich.",
+    items: items(D.WEDERK),
+    gen(level, { x, i }) {
+      const q = base(this, { instruction: "Vul het wederkerend voornaamwoord in.", prompt: gap(x[0]), answerShown: esc(x[1].join(" / ")), key: `d2wk:${i}`, itemLabel: x[0].replace("___", x[1][0]), tag: "verwijzen" });
+      if (typed(level, 0.5)) return Object.assign(q, { mode: "text", short: true, noKeyboard: true, chk: chkList(x[1], "verwijzen") });
+      return mc(q, x[1][0], ["me", "je", "zich", "ons", "u", "hem"].filter((w) => !x[1].includes(w)), level);
+    },
+  });
+  unit({
+    id: "d2_verwijs", group: "D2L7", label: "Correct verwijzen: hij/hem/zijn, zij/haar, het · hen of hun?", page: "111", pg: [110, 114],
+    rule: "Mannelijk woord → hij, hem, zijn · vrouwelijk woord → zij/ze, haar · het-woord → het, zijn. Hun = 'aan/voor hen' (meewerkend voorwerp) of 'van hen' (bezit); anders hen.",
+    items: items(D.VERWIJS_D2),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Kies het juiste voornaamwoord.", prompt: gap(x[0]), options: shuffle(x[2]).map((v) => ({ v, html: esc(v) })), answer: x[1], answerShown: esc(x[1]),
+        key: `d2vw:${i}`, itemLabel: x[0].replace("___", x[1]), tag: /hen|hun/i.test(x[1]) ? "henhun" : "verwijzen" });
+    },
+  });
+  unit({
+    id: "d2_vnwsoort", group: "D2L7", label: "Welk soort voornaamwoord?", page: "109-110", pg: [109, 110],
+    rule: "Aanwijzend: deze, dit, die, dat, zo'n, zulke, degene · onbepaald: iemand, niemand, iets, niets, men, alles, sommige · wederkerend: me, je, zich, ons (verwijst naar het onderwerp).",
+    items: items(D.VNW_SOORT),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Welk soort voornaamwoord is het gemarkeerde woord?", prompt: markB(x[0]), options: Object.entries(D.VNW_SOORT_NAAM).map(([v, h]) => ({ v, html: h })), answer: x[1],
+        answerShown: D.VNW_SOORT_NAAM[x[1]], key: `d2vs:${i}`, itemLabel: `${plainB(x[0])} → ${D.VNW_SOORT_NAAM[x[1]]}`, tag: "verwijzen" });
+    },
+  });
+
+  // ---------- les 8: de bijwoordelijke bepaling ----------
+  const BWB_K = ["tijd", "plaats", "wijze", "reden"];
+  unit({
+    id: "d2_bwb_soort", group: "D2L8", label: "BWB van tijd, plaats, wijze of reden?", page: "116-119", pg: [116, 119],
+    rule: "Een bijwoordelijke bepaling geeft extra info over de handeling. Vraag: Wanneer? (tijd) · Waar? (plaats) · Hoe? (wijze) · Waarom? (reden).",
+    items: items(D.BWB),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Welk soort bijwoordelijke bepaling is gemarkeerd?", prompt: markB(x[0]), options: BWB_K.map((v) => ({ v, html: D.BWB_NAAM[v] })), answer: x[1],
+        answerShown: D.BWB_NAAM[x[1]], key: `d2bs:${i}`, itemLabel: `${plainB(x[0])} → ${x[1]}`, tag: "bwb" });
+    },
+  });
+  unit({
+    id: "d2_bwb_zoek", group: "D2L8", label: "Zoek de bijwoordelijke bepaling in de zin", page: "116-118", pg: [116, 118],
+    rule: "Stel de vragen Wanneer?, Waar?, Hoe? en Waarom? Het antwoord is de BWB. Een BWB kun je weglaten zonder dat de zin onvolledig wordt.",
+    items: items(D.BWB),
+    gen(level, { x, i }) {
+      const right = x[0].match(/\[([^\]]+)\]/)[1], zin = plainB(x[0]);
+      // afleiders: andere woordgroepen uit de zin
+      const delen = x[0].replace(/[.!?]$/, "").split(" / ").map((d) => d.replace(/[\[\]]/g, ""));
+      const wrong = delen.filter((d) => d !== right && !/^(uit|op|af|aan|in|mee|weg)$/i.test(d)); // alle andere zinsdelen, geen losse partikels
+      return mc(base(this, { instruction: "Welk zinsdeel is de bijwoordelijke bepaling?", prompt: esc(zin), answerShown: `${esc(right)} <small>(${D.BWB_NAAM[x[1]]})</small>`, key: `d2bz:${i}`, itemLabel: `${zin} → ${right}`, tag: "bwb" }), right, wrong, level);
+    },
+  });
+  unit({
+    id: "d2_bwb_weg", group: "D2L8", label: "Mag je dit zinsdeel weglaten?", page: "116", pg: [116, 116],
+    rule: "Een BWB kun je weglaten: de zin blijft volledig en correct. Het onderwerp, de persoonsvorm, het naamwoordelijk deel en meestal het lijdend en meewerkend voorwerp kun je niet weglaten.",
+    items: items(D.BWB_WEG),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Kun je het gemarkeerde zinsdeel weglaten zonder dat de zin onvolledig of incorrect wordt?", prompt: markB(x[0]),
+        options: [{ v: "j", html: "ja, het is een BWB" }, { v: "n", html: "nee, dan is de zin onvolledig" }], answer: x[1] ? "j" : "n", answerShown: `${x[1] ? "ja" : "nee"} <small>(${esc(x[2])})</small>`,
+        key: `d2bw:${i}`, itemLabel: `${plainB(x[0])} → ${x[2]}`, tag: "bwb" });
+    },
+  });
+
+  // ---------- taalschat: codetalen ----------
+  unit({
+    id: "d2_ts_syn", group: "D2T", label: "Synoniemen (miraculeus, catastrofaal … razen, mijmeren …)", page: "120-122", pg: [120, 122],
+    rule: "Leer de synoniemen van de taalschat: miraculeus = wonderbaarlijk, catastrofaal = rampzalig, efficiënt = doeltreffend, stelselmatig = systematisch, razen = briesen, terugdenken = mijmeren …",
+    items: items(D.SYN_D2),
+    gen(level, { x, i }) {
+      const rev = Math.random() < 0.3;
+      const [a, b] = rev ? [x[1], x[0]] : x;
+      const pool = D.SYN_D2.map((s) => (rev ? s[0] : s[1]));
+      return mc(base(this, { instruction: "Wat is het synoniem?", prompt: esc(a), answerShown: esc(b), key: `d2sy:${i}`, itemLabel: `${x[0]} = ${x[1]}`, tag: "taalschat" }), b, pool, level);
+    },
+  });
+  unit({
+    id: "d2_ts_fam", group: "D2T", label: "Zelfstandig naamwoord uit dezelfde woordfamilie", page: "120", pg: [120, 121],
+    rule: "Bij een bijvoeglijk naamwoord hoort vaak een zelfstandig naamwoord uit dezelfde woordfamilie: tragisch → de tragedie, efficiënt → de efficiëntie, universeel → het universum.",
+    items: items(D.WOORDFAM_D2),
+    gen(level, { x, i }) {
+      const q = base(this, { instruction: "Welk zelfstandig naamwoord hoort bij dit bijvoeglijk naamwoord?", prompt: esc(x[0]), answerShown: esc(x[1]), key: `d2wf:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "taalschat" });
+      const kaal = x[1].replace(/^(de|het) /, "");
+      if (typed(level, 0.4)) return Object.assign(q, { mode: "text", short: false, noKeyboard: true, chk: chkList([x[1], kaal], "taalschat") });
+      return mc(q, x[1], D.WOORDFAM_D2.map((w) => w[1]), level);
+    },
+  });
+  unit({
+    id: "d2_ts_gevoel", group: "D2T", label: "Welk gevoel drukt het woord uit?", page: "121-122", pg: [121, 122],
+    rule: "opgetogen, euforisch = blij · ziedend, furieus = boos · neerslachtig, bedroefd = verdrietig · verbijsterd, verbouwereerd = verbaasd · ridicuul, bespottelijk = belachelijk · schuchter, timide = verlegen.",
+    items: items(D.GEVOEL),
+    gen(level, { x, i }) {
+      return base(this, { mode: "mc", instruction: "Welk gevoel drukt dit woord uit?", prompt: esc(x[0]), options: Object.entries(D.GEVOEL_NAAM).map(([v, h]) => ({ v, html: h })), answer: x[1],
+        answerShown: D.GEVOEL_NAAM[x[1]], key: `d2gv:${i}`, itemLabel: `${x[0]} → ${x[1]}`, tag: "taalschat" });
+    },
+  });
+  unit({
+    id: "d2_ts_lichaam", group: "D2T", label: "Uitdrukkingen met lichaamsdelen", page: "122-124", pg: [122, 124],
+    rule: "onder vier ogen · iets op je lever hebben · je neus in andermans zaken steken · het hart op de tong hebben · op je lip bijten · met de mond vol tanden staan · met het verkeerde been uit bed stappen · een hart onder de riem steken · zich geen oor laten aannaaien · iemand op de vingers tikken.",
+    items: () => D.LICHAAM.flatMap((x, i) => [{ x, i: i * 2, t: "deel" }, { x, i: i * 2 + 1, t: "bet" }]),
+    gen(level, { x, i, t }) {
+      const vol = x[0].replace("___", x[1]);
+      if (t === "deel") {
+        const q = base(this, { instruction: "Welk lichaamsdeel ontbreekt in de uitdrukking?", prompt: gap(x[0]), answerShown: esc(x[0]).replace("___", `<b>${esc(x[1])}</b>`), key: `d2lc:${i}`, itemLabel: vol, tag: "taalschat" });
+        if (typed(level, 0.5)) return Object.assign(q, { mode: "text", short: true, noKeyboard: true, chk: chkList([x[1]], "taalschat") });
+        return mc(q, x[1], D.LICHAAM.map((l) => l[1]), level);
+      }
+      return mc(base(this, { instruction: "Wat betekent deze uitdrukking?", prompt: `<i>${esc(vol)}</i>`, answerShown: esc(x[2]), key: `d2lc:${i}`, itemLabel: `${vol} = ${x[2]}`, tag: "taalschat" }), x[2], D.LICHAAM.map((l) => l[2]), level);
+    },
+  });
+  unit({
+    id: "d2_ts_verkl", group: "D2T", label: "Kies de juiste verklaring", page: "121", pg: [121, 121],
+    rule: "Leer de moeilijke woorden uit de taalschat: variant, ontplooien, etaleren, oplaaien, inclusief, innovatief, stereotiep, divers, visueel, iconisch …",
+    items: items(D.VERKLARING),
+    gen(level, { x, i }) {
+      return mc(base(this, { instruction: "Wat betekent dit woord?", prompt: esc(x[0]), answerShown: esc(x[1]), key: `d2vk:${i}`, itemLabel: `${x[0]} = ${x[1]}`, tag: "taalschat" }), x[1], [...x.slice(2), ...D.VERKLARING.map((v) => v[1])], level);
+    },
+  });
+
+  // ---------- begrippen deel 2 ----------
+  unit({
+    id: "begrippen_d2", group: "B", label: "Begrippen en regels deel 2 (flashcards)", page: "77-116", pg: [76, 128],
+    rule: "Leer de theoriekaders van deel 2.",
+    items: () => D.BEGRIPPEN_D2.map((x, i) => ({ x, i, p: x.p })),
+    gen(level, { x, i }) {
+      return mc(base(this, { instruction: "Begrippen", prompt: esc(x.q), answerShown: esc(x.a), key: `bd2:${i}`, itemLabel: `${x.q} → ${x.a}`, tag: "fout" }), x.a, D.BEGRIPPEN_D2.map((b) => b.a), level);
+    },
+  });
+
+  // ============================================================
   // TOETS (met paginabereik: een onderdeel telt mee als zijn pagina's in het bereik vallen)
   // ============================================================
   const inPg = (s, a, b) => !s || !Array.isArray(s.paginas) || (a <= s.paginas[1] && b >= s.paginas[0]);
@@ -492,7 +788,10 @@
   const countAll = (s) => activeUnits(s).reduce((a, u) => a + unitItems(u, s).length, 0);
   const KEYMAP = { vvn: "vvn_invullen", herken: "vvn_herkennen", vraag: "vvn_vraag", soort: "tw_soort", bep: "tw_bepaald", hr: "tw_hoofdrang", zoek: "tw_zoek", voluit: "tw_voluit", spel: "tw_spelling", begrip: "begrippen",
     rcm: "rc_mmd", rcs: "rc_slogan", rcj: "rc_stelling", lo: "lo_tips", uio: "ui_ontbreekt", uit: "ui_topisch", wvs: "wv_soort", wvv: "wv_voorv", wva: "wv_antoniem", wvk: "wv_verklein",
-    tks: "tk_spelling", tkr: "tk_regel", tkm: "tk_meervoud", bwh: "bw_herken", bww: "bw_waarover", bws: "bw_soort", bwv: "bw_vraag", tss: "ts_synoniem", tsw: "ts_woordfam", tsv: "ts_vragen", tsf: "ts_formeel", tsu: "ts_uitdr", bd1: "begrippen_d1" };
+    tks: "tk_spelling", tkr: "tk_regel", tkm: "tk_meervoud", bwh: "bw_herken", bww: "bw_waarover", bws: "bw_soort", bwv: "bw_vraag", tss: "ts_synoniem", tsw: "ts_woordfam", tsv: "ts_vragen", tsf: "ts_formeel", tsu: "ts_uitdr", bd1: "begrippen_d1",
+    d2sd: "d2_strat_def", d2ss: "d2_strat_sit", d2tp: "d2_tips", d2cm: "d2_comm", d2tr: "d2_tel_reg", d2tf: "d2_tel_fase", d2il: "d2_inlicht", d2nt: "d2_notitie", d2rg: "d2_register", d2vr: "d2_variant",
+    d2hm: "d2_homoniem", d2rd: "d2_raadsel", d2hf: "d2_homofoon", d2aw: "d2_aanw", d2ob: "d2_onbep", d2wk: "d2_wederk", d2vw: "d2_verwijs", d2vs: "d2_vnwsoort", d2bs: "d2_bwb_soort", d2bz: "d2_bwb_zoek", d2bw: "d2_bwb_weg", d2st2: "d2_stel2", d2st3: "d2_stel3", d2st4: "d2_stel4", d2st5: "d2_stel5",
+    d2sy: "d2_ts_syn", d2wf: "d2_ts_fam", d2gv: "d2_ts_gevoel", d2lc: "d2_ts_lichaam", d2vk: "d2_ts_verkl", bd2: "begrippen_d2" };
   function fromKey(key, level, s) {
     const [p, a] = key.split(":"), u = UNITS.find((x) => x.id === KEYMAP[p]), i = +a;
     if (!u) return null;
@@ -518,12 +817,15 @@
   }
 
   // KAARTEN (studiemodule)
-  const KAART_UNITS = ["begrippen", "begrippen_d1", "tw_soort", "vvn_invullen", "ts_uitdr", "ts_synoniem"];
+  const KAART_UNITS = ["begrippen", "begrippen_d1", "begrippen_d2", "d2_ts_syn", "d2_ts_lichaam", "tw_soort", "vvn_invullen", "ts_uitdr", "ts_synoniem"];
   function kaarten(s) {
     const sel0 = s && Array.isArray(s.units) ? s.units : KAART_UNITS;
     const sel = sel0.filter((id) => { const u = UNITS.find((x) => x.id === id); return u && inPg(s, u.pg[0], u.pg[1]); });
     const out = [];
     if (sel.includes("begrippen_d1")) D.BEGRIPPEN_D1.forEach((x, i) => { if (inPg(s, x.p, x.p)) out.push({ key: `bd1:${i}`, unit: "begrippen_d1", soort: "Begrip", ask: "", front: esc(x.q), back: esc(x.a), page: String(x.p), label: `${x.q} → ${x.a}` }); });
+    if (sel.includes("begrippen_d2")) D.BEGRIPPEN_D2.forEach((x, i) => { if (inPg(s, x.p, x.p)) out.push({ key: `bd2:${i}`, unit: "begrippen_d2", soort: "Begrip", ask: "", front: esc(x.q), back: esc(x.a), page: String(x.p), label: `${x.q} → ${x.a}` }); });
+    if (sel.includes("d2_ts_syn")) D.SYN_D2.forEach((x, i) => out.push({ key: `d2sy:${i}`, unit: "d2_ts_syn", soort: "Synoniem", ask: "Wat is het synoniem?", front: esc(x[0]), back: esc(x[1]), page: "120-122", label: `${x[0]} = ${x[1]}` }));
+    if (sel.includes("d2_ts_lichaam")) D.LICHAAM.forEach((x, i) => out.push({ key: `d2lc:${i * 2 + 1}`, unit: "d2_ts_lichaam", soort: "Uitdrukking", ask: "Wat betekent dit?", front: `<i>${esc(x[0].replace("___", x[1]))}</i>`, back: esc(x[2]), page: "122-124", label: `${x[0].replace("___", x[1])} = ${x[2]}` }));
     if (sel.includes("ts_uitdr")) D.UITDRUKKINGEN.forEach((x, i) => out.push({ key: `tsu:${i}`, unit: "ts_uitdr", soort: "Uitdrukking", ask: "Wat betekent dit?", front: `<i>${esc(x[0])}</i>`, back: esc(x[1]), page: "68-69", label: `${x[0]} = ${x[1]}` }));
     if (sel.includes("ts_synoniem")) D.SYNONIEMEN.forEach((x, i) => out.push({ key: `tss:${i}`, unit: "ts_synoniem", soort: "Synoniem", ask: "Wat is het synoniem?", front: esc(x[0]), back: esc(x[1]), page: "66-68", label: `${x[0]} = ${x[1]}` }));
     if (sel.includes("begrippen")) BEGRIPPEN.forEach((x, i) => out.push({ key: `begrip:${i}`, unit: "begrippen", soort: "Begrip", ask: "", front: esc(x.q), back: esc(x.a), page: "53-60", label: `${x.q} → ${x.a}` }));
@@ -535,29 +837,45 @@
   Vakken.register({
     id: "nederlands-2", vak: I.vak, icon: I.icon, theme: I.theme, titel: I.titel, klas: I.klas, bron: I.bron,
     groups: [
-      { id: "L1", short: "les 1", titel: "Les 1 – Reclame", p: "24-29" },
-      { id: "L2", short: "les 2", titel: "Les 2 – Een presentatie met online tools (lay-out)", p: "30-33" },
-      { id: "L3", short: "les 3", titel: "Les 3 – De uitnodiging", p: "34-39" },
-      { id: "L4", short: "les 4", titel: "Les 4 – Woordvorming", p: "40-45" },
-      { id: "L5", short: "les 5", titel: "Les 5 – Het trema en het koppelteken", p: "46-52" },
-      { id: "L6", short: "les 6", titel: "Les 6 – Vragende voornaamwoorden", p: "53-55" },
-      { id: "L7", short: "les 7", titel: "Les 7 – Het telwoord", p: "56-60" },
-      { id: "L8", short: "les 8", titel: "Les 8 – Het bijwoord", p: "61-65" },
-      { id: "T", short: "taalschat", titel: "Taalschat – De uitnodiging", p: "66-69" },
-      { id: "B", short: "begrippen", titel: "Begrippen en regels", p: "24-65" },
+      { id: "L1", short: "les 1", titel: "Deel 1 · Les 1 – Reclame", p: "24-29" },
+      { id: "L2", short: "les 2", titel: "Deel 1 · Les 2 – Een presentatie met online tools (lay-out)", p: "30-33" },
+      { id: "L3", short: "les 3", titel: "Deel 1 · Les 3 – De uitnodiging", p: "34-39" },
+      { id: "L4", short: "les 4", titel: "Deel 1 · Les 4 – Woordvorming", p: "40-45" },
+      { id: "L5", short: "les 5", titel: "Deel 1 · Les 5 – Het trema en het koppelteken", p: "46-52" },
+      { id: "L6", short: "les 6", titel: "Deel 1 · Les 6 – Vragende voornaamwoorden", p: "53-55" },
+      { id: "L7", short: "les 7", titel: "Deel 1 · Les 7 – Het telwoord", p: "56-60" },
+      { id: "L8", short: "les 8", titel: "Deel 1 · Les 8 – Het bijwoord", p: "61-65" },
+      { id: "T", short: "taalschat", titel: "Deel 1 · Taalschat – De uitnodiging", p: "66-69" },
+      { id: "D2L1", short: "d2 les 1", titel: "Deel 2 · Les 1 – Luisterstrategieën", p: "76-81" },
+      { id: "D2L2", short: "d2 les 2", titel: "Deel 2 · Les 2 – Telefoneren", p: "81-87" },
+      { id: "D2L3", short: "d2 les 3", titel: "Deel 2 · Les 3 – Inlichtingen vragen en geven", p: "88-90" },
+      { id: "D2L4", short: "d2 les 4", titel: "Deel 2 · Les 4 – Notities nemen", p: "91-93" },
+      { id: "D2L5", short: "d2 les 5", titel: "Deel 2 · Les 5 – Taalregisters en taalvarianten", p: "93-100" },
+      { id: "D2L6", short: "d2 les 6", titel: "Deel 2 · Les 6 – Homoniemen", p: "101-107" },
+      { id: "D2L7", short: "d2 les 7", titel: "Deel 2 · Les 7 – Verwijzen met voornaamwoorden", p: "107-114" },
+      { id: "D2L8", short: "d2 les 8", titel: "Deel 2 · Les 8 – De bijwoordelijke bepaling", p: "115-119" },
+      { id: "D2T", short: "d2 taalschat", titel: "Deel 2 · Taalschat – Codetalen", p: "120-124" },
+      { id: "B", short: "begrippen", titel: "Begrippen en regels (deel 1 en 2)", p: "24-124" },
     ],
     units: UNITS.map((u) => ({ id: u.id, group: u.group, label: u.label, page: u.page })),
     quick: [
       { label: "Alles", select: () => true },
-      { label: "🧩 Taalbeschouwing (les 4-8)", select: (u) => ["L4", "L5", "L6", "L7", "L8"].includes(u.group) },
+      { label: "📞 Deel 2 – alles", select: (u) => /^D2/.test(u.group) || u.id === "begrippen_d2" },
+      { label: "🧩 Deel 2 – taalbeschouwing (les 6-8)", select: (u) => ["D2L6", "D2L7", "D2L8"].includes(u.group) },
+      { label: "🎧 Deel 2 – luisteren, telefoneren, taalvarianten (les 1-5)", select: (u) => ["D2L1", "D2L2", "D2L3", "D2L4", "D2L5"].includes(u.group) },
+      { label: "💎 Deel 2 – taalschat", select: (u) => u.group === "D2T" },
+      { label: "📘 Deel 1 – alles", select: (u) => /^L\d$/.test(u.group) || u.group === "T" || ["begrippen", "begrippen_d1"].includes(u.id) },
+      { label: "🧩 Taalbeschouwing deel 1 (les 4-8)", select: (u) => ["L4", "L5", "L6", "L7", "L8"].includes(u.group) },
       { label: "📣 Reclame, lay-out, uitnodiging (les 1-3)", select: (u) => ["L1", "L2", "L3"].includes(u.group) },
       { label: "❓ Les 6 – vragende vnw", select: (u) => u.group === "L6" },
       { label: "🔢 Les 7 – telwoord", select: (u) => u.group === "L7" },
       { label: "✍️ Voluit + spelling", select: (u) => u.id === "tw_voluit" || u.id === "tw_spelling" },
     ],
     settings: [
-      { key: "paginas", type: "range", word: "p.", label: "Welke pagina's? <span class=\"muted\">(deel 1: p. 23–74)</span>", min: 23, max: 74, default: [23, 74],
-        presets: [{ label: "Deel 1", v: [23, 74] }, { label: "Les 1", v: [24, 29] }, { label: "Les 2", v: [30, 33] }, { label: "Les 3", v: [34, 39] }, { label: "Les 4", v: [40, 45] }, { label: "Les 5", v: [46, 52] },
+      { key: "paginas", type: "range", word: "p.", label: "Welke pagina's? <span class=\"muted\">(deel 1: p. 23–74 · deel 2: p. 76–128)</span>", min: 23, max: 128, default: [23, 128],
+        presets: [{ label: "Alles", v: [23, 128] }, { label: "Deel 1", v: [23, 74] }, { label: "Deel 2", v: [76, 128] },
+          { label: "D2 les 1", v: [76, 81] }, { label: "D2 les 2", v: [81, 87] }, { label: "D2 les 3", v: [88, 90] }, { label: "D2 les 4", v: [91, 93] }, { label: "D2 les 5", v: [93, 100] },
+          { label: "D2 les 6", v: [101, 107] }, { label: "D2 les 7", v: [107, 114] }, { label: "D2 les 8", v: [115, 119] }, { label: "D2 taalschat", v: [120, 124] }, { label: "Les 1", v: [24, 29] }, { label: "Les 2", v: [30, 33] }, { label: "Les 3", v: [34, 39] }, { label: "Les 4", v: [40, 45] }, { label: "Les 5", v: [46, 52] },
           { label: "Les 6", v: [53, 55] }, { label: "Les 7", v: [56, 60] }, { label: "Les 8", v: [61, 65] }, { label: "Taalschat", v: [66, 69] }],
         hint: "Alleen de aangevinkte onderdelen waarvan de leerstof op deze pagina's staat, komen in de toets." },
     ],
