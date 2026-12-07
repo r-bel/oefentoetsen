@@ -349,12 +349,14 @@
     woordvorming: { title: "Woordvorming en spelling", short: "woordvorming", advice: "Verkleinwoorden: je/tje/etje/pje. Meervoud: let op de klank (bomen, ballen), f → v, s → z. Samenstelling: soms s of en ertussen.", page: "" },
     genus: { title: "Genus", short: "genus", advice: "Zoek op in het woordenboek: m., v. of o. Een het-woord is o.", page: "" },
     betekenis: { title: "Woordbetekenis", short: "betekenis", advice: "Tegengesteld = het omgekeerde; synoniem = hetzelfde.", page: "" },
+    inhoud: { title: "Inhoud van de teksten", short: "inhoud", advice: "Lees de teksten over aardbevingen, orkanen en tsunami's nog eens: ontstaan, plaats, meten, voorspellen, beschermen.", page: "4-17" },
+    lezen: { title: "Lezen en samenvatten", short: "lezen", advice: "Voorspellen, voorkennis, moeilijke woorden opzoeken, sleutelwoorden, samenvatten in een schema, dia's met de 1-6-6-regel.", page: "" },
     fout: { title: "Fout", short: "fout", advice: "", page: "" },
   };
   Vakken.setInhoud("nederlands-5", {
     vak: "Nederlands", icon: "✏️", theme: "rose",
     titel: "Zinsontleding, werkwoorden en signaalwoorden", klas: "5de leerjaar",
-    bron: "toetswijzer taalbeschouwing + werkboek taal 5de leerjaar, thema 3 (eigen oefenzinnen)",
+    bron: "toetswijzer taalbeschouwing + werkboek taal 5de leerjaar, thema 3 en remediëringsblad (eigen oefenzinnen)",
     levels: {
       easy: { title: "🙂 Makkelijk", desc: "korte zinnen, meer meerkeuze" },
       normal: { title: "💪 Normaal", desc: "ook zinnen met twee werkwoorden of een woord vooraan" },

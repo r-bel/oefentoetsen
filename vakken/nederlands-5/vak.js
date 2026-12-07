@@ -242,8 +242,17 @@
   });
   const PLAIN_P = ["1e persoon enkelvoud (ik)", "2e persoon enkelvoud (jij)", "3e persoon enkelvoud (hij)", "1e persoon meervoud (wij)", "2e persoon meervoud (jullie)", "3e persoon meervoud (zij)"];
   unit({
-    id: "ww_vorm", cases: 3, caseNames: ["tegenwoordige tijd", "verleden tijd", "in een zin"],
-    gen(level, c = rnd(0, 2)) {
+    id: "ww_vorm", cases: 5, caseNames: ["tegenwoordige tijd", "verleden tijd", "in een zin", "tweede werkwoord achteraan (infinitief)", "tweede werkwoord achteraan (voltooid deelwoord)"],
+    gen(level, c = rnd(0, 4)) {
+      if (c >= 3) {
+        const z = zin({ level, kind: c === 3 ? "modal" : "perfect", inv: "none" });
+        const toon = z.tokens.map((t) => (t.r === "WW" ? `<b>___</b> <small>(${esc(z.mainKey)})</small>` : esc(t.w))).join(" ") + z.end;
+        const fout = [...new Set([z.main.ik, z.main.t2, z.main.ve, z.main.vm, z.mainKey, z.main.vd].filter(Boolean))].filter((x) => x !== z.ww);
+        const q = base(this, { instruction: "Schrijf het tweede werkwoord achteraan in de juiste vorm.", prompt: toon, tag: "werkwoorden",
+          answerShown: `<b>${esc(z.ww)}</b> <small>(${c === 3 ? "na een hulpwerkwoord zoals kunnen, moeten, willen: de infinitief" : "na hebben of zijn: het voltooid deelwoord"})</small>` });
+        if (!typed(level, 0.6)) return Object.assign(q, { mode: "mc", options: shuffle([z.ww, ...shuffle(fout).slice(0, level === "easy" ? 2 : 3)]).map((x) => ({ v: x, html: esc(x) })), answer: z.ww });
+        return Object.assign(q, { mode: "text", short: true, right: z.ww, chk: (g) => (norm(g) === z.ww ? { status: "correct" } : { status: "wrong", tag: "werkwoorden" }) });
+      }
       if (c === 2) {
         const tense = pick(["tt", "vt"]), z = zin({ level, tense, kind: "simple", inv: "bep" });
         const toon = z.tokens.map((t) => (t.r === "PV" ? `<b>___</b> <small>(${esc(z.pvKey)})</small>` : esc(t.w))).join(" ") + z.end;
@@ -429,6 +438,64 @@
         chk: (g) => { const bad = T.a.map((x, i) => (x.includes(g[i]) ? null : i + 1)).filter(Boolean); return !bad.length ? { status: "correct" } : { status: "wrong", tag: "verwijs", note: `Fout bij ${bad.map((b) => `(${b})`).join(", ")}.` }; } });
     },
   });
+  // ============================================================
+  // THEMA 'DE KRACHT VAN DE AARDE' (thema.js) + de twee delen van een zin
+  // ============================================================
+  const { KR_BEGRIP, KR_WOORDEN, KR_VRAGEN, KR_TIJDLIJN, KR_LEZEN } = I;
+  const mcOpts = (right, pool, level) => shuffle([right, ...shuffle([...new Set(pool.filter((x) => x !== right))]).slice(0, level === "easy" ? 2 : 3)]).map((o) => ({ v: o, html: esc(o) }));
+  unit({
+    id: "gezegde", cases: 3, caseNames: ["onderwerp vooraan", "woord vooraan (onderwerp na de persoonsvorm)", "met twee werkwoorden"],
+    gen(level, c = rnd(0, 2)) {
+      const z = zin({ level, inv: c === 1 ? "bep" : "none", kind: c === 2 ? pick(["modal", "perfect"]) : "simple" });
+      const goed = z.tokens.map((t, i) => (t.r !== "O" ? i : -1)).filter((i) => i >= 0);
+      const q = base(this, { instruction: "Wat wordt er over het onderwerp gezegd? Tik <b>alle woorden behalve het onderwerp</b> aan.", tag: "onderwerp",
+        answerShown: zinHtml(z, (t) => t.r !== "O") + ` <small>(onderwerp: ${esc(z.subj)} – de rest is wat erover gezegd wordt)</small>` });
+      return multiWords(q, z, goed, "tik alles aan wat over het onderwerp gezegd wordt");
+    },
+  });
+  unit({
+    id: "kr_begrip", cases: KR_BEGRIP.length * 2,
+    gen(level, c = rnd(0, KR_BEGRIP.length * 2 - 1)) {
+      const [w, b] = KR_BEGRIP[c >> 1];
+      if (c % 2 === 0) return base(this, { mode: "mc", instruction: "Wat betekent dit begrip?", prompt: esc(w), options: mcOpts(b, KR_BEGRIP.map((x) => x[1]), level), answer: b, answerShown: esc(b), tag: "betekenis", itemLabel: `${w} = ${b}` });
+      return base(this, { mode: "mc", instruction: "Welk begrip past bij deze uitleg?", prompt: esc(b), options: mcOpts(w, KR_BEGRIP.map((x) => x[0]), level), answer: w, answerShown: esc(w), tag: "betekenis", itemLabel: `${b} = ${w}` });
+    },
+  });
+  unit({
+    id: "kr_woord", cases: KR_WOORDEN.length,
+    gen(level, c = rnd(0, KR_WOORDEN.length - 1)) {
+      const [w, b] = KR_WOORDEN[c];
+      if (Math.random() < 0.6) return base(this, { mode: "mc", instruction: "Wat betekent dit woord?", prompt: esc(w), options: mcOpts(b, KR_WOORDEN.map((x) => x[1]), level), answer: b, answerShown: esc(b), tag: "betekenis", itemLabel: `${w} = ${b}` });
+      return base(this, { mode: "mc", instruction: "Welk woord uit de woordenlijst past bij deze betekenis?", prompt: esc(b), options: mcOpts(w, KR_WOORDEN.map((x) => x[0]), level), answer: w, answerShown: esc(w), tag: "betekenis", itemLabel: `${b} = ${w}` });
+    },
+  });
+  unit({
+    id: "kr_inhoud", cases: KR_VRAGEN.length,
+    gen(level, c = rnd(0, KR_VRAGEN.length - 1)) {
+      const [t, v, a, ...f] = KR_VRAGEN[c];
+      return base(this, { mode: "mc", instruction: `<small>${esc(t)}</small><br>${esc(v)}`, prompt: "", options: shuffle([a, ...f.slice(0, level === "easy" ? 2 : 3)]).map((o) => ({ v: o, html: esc(o) })), answer: a, answerShown: esc(a), tag: "inhoud", itemLabel: `${v} → ${a}` });
+    },
+  });
+  unit({
+    id: "kr_tijdlijn", cases: KR_TIJDLIJN.length + 1,
+    gen(level, c = rnd(0, KR_TIJDLIJN.length)) {
+      if (c === KR_TIJDLIJN.length) {
+        const ev = KR_TIJDLIJN.map((x) => x[1]);
+        return base(this, { mode: "order", instruction: "Zet deze aardbevingen in de juiste volgorde op de tijdlijn (van vroeger naar nu).", prompt: "", chunks: shuffle(ev), accepted: [ev.join(" ")], orderPh: "… tik de gebeurtenissen van oud naar nieuw …",
+          answerShown: KR_TIJDLIJN.map((x) => `${x[0]}: ${esc(x[1])}`).join("<br>"), tag: "inhoud", itemLabel: "tijdlijn aardbevingen", chk: (g) => (g === ev.join(" ") ? { status: "correct" } : { status: "wrong", tag: "inhoud" }) });
+      }
+      const [j, e] = KR_TIJDLIJN[c];
+      return base(this, { mode: "mc", instruction: `Wat gebeurde er in <b>${j}</b>?`, prompt: "", options: shuffle(KR_TIJDLIJN.map((x) => x[1])).slice(0, 4).map((o) => ({ v: o, html: esc(o) })), answer: e, answerShown: esc(e), tag: "inhoud", itemLabel: `${j}: ${e}` });
+    },
+  });
+  unit({
+    id: "kr_lezen", cases: KR_LEZEN.length,
+    gen(level, c = rnd(0, KR_LEZEN.length - 1)) {
+      const [st, ok, uit] = KR_LEZEN[c];
+      return base(this, { mode: "mc", instruction: "Juist of fout?", prompt: esc(st), options: [{ v: "j", html: "✔ juist" }, { v: "f", html: "✘ fout" }], answer: ok ? "j" : "f", answerShown: `${ok ? "juist" : "fout"} <small>(${esc(uit)})</small>`, tag: "lezen", itemLabel: st });
+    },
+  });
+
   unit({
     id: "begrippen", cases: BEGRIPPEN.length,
     gen(level, c = rnd(0, BEGRIPPEN.length - 1)) {
@@ -491,6 +558,7 @@
       { label: "🔤 Woordsoorten", select: (u) => u.group === "K" },
       { label: "🧱 Woordvorming", select: (u) => u.group === "N" },
       { label: "↔️ Woordbetekenis", select: (u) => u.group === "T" },
+      { label: "🌋 Thema: lezen en informatie verwerken", select: (u) => u.group === "L" },
       { label: "📋 Toetswijzer examen", select: (u) => ["ow_aanduiden", "pv_aanduiden", "ws_aanduiden", "ws_benoem", "pv_getal", "persoon_bepalen", "stam_inf", "zin_getal", "bn_aanvullen", "verklein", "meervoud_zn", "genus", "samenstelling", "afleiding", "tegengesteld", "synoniem", "signaal_tekst", "verwijs_tekst"].includes(u.id) },
     ],
     settings: [],
